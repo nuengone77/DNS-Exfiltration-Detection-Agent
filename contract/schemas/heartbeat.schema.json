@@ -1,0 +1,129 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "heartbeat.schema.json",
+ "title": "Heartbeat (contract section 4)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "agent_id",
+  "agent_version",
+  "ts_utc",
+  "uptime_s",
+  "forward_mode",
+  "spool_bytes",
+  "events_collected",
+  "events_sent",
+  "events_retried",
+  "events_dropped",
+  "prefilter_dropped",
+  "cpu_pct",
+  "rss_mb",
+  "chain_head",
+  "gap_events",
+  "config_sha256"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "2.0"
+  },
+  "agent_id": {
+   "type": "string",
+   "maxLength": 32,
+   "pattern": "^[a-z0-9-]{3,32}(?![\\s\\S])"
+  },
+  "agent_version": {
+   "type": "string",
+   "maxLength": 32
+  },
+  "ts_utc": {
+   "type": "string",
+   "maxLength": 24,
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+  },
+  "uptime_s": {
+   "type": "number",
+   "minimum": 0
+  },
+  "forward_mode": {
+   "enum": [
+    "all",
+    "prefilter"
+   ]
+  },
+  "spool_bytes": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740991
+  },
+  "events_collected": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740991
+  },
+  "events_sent": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740991
+  },
+  "events_retried": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740991
+  },
+  "events_dropped": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740991
+  },
+  "prefilter_dropped": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "PF1",
+    "PF2",
+    "PF3"
+   ],
+   "properties": {
+    "PF1": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "PF2": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "PF3": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   }
+  },
+  "cpu_pct": {
+   "type": "number",
+   "minimum": 0
+  },
+  "rss_mb": {
+   "type": "number",
+   "minimum": 0
+  },
+  "chain_head": {
+   "type": "string",
+   "maxLength": 64,
+   "pattern": "^[0-9a-f]{64}"
+  },
+  "gap_events": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740991
+  },
+  "config_sha256": {
+   "type": "string",
+   "maxLength": 64,
+   "pattern": "^[0-9a-f]{64}"
+  }
+ }
+}

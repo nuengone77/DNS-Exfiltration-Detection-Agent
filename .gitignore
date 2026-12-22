@@ -1,0 +1,68 @@
+# Minimal guard added by the coordinator before O-1.
+# Datasets, lab captures and results never go into git (M7, C7, S21).
+# O-1 (devops) extends this file with the full list from docs/06_devops_integration.md.
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep
+
+# Raw hook captures (may contain full subagent prompts) and per-user settings
+.claude/hook-capture.jsonl
+.claude/settings.local.json
+
+# Crew office event feed written by .claude/hooks/crew_event.py
+.claude/crew-events.jsonl
+
+# Local virtual environment
+.venv/
+
+# --- Added 2026-12-22 before the first push of the project code ---
+# Datasets and packet captures, wherever they are placed
+*.pcap
+*.pcapng
+*.cap
+*.evtx
+*.etl
+
+# Extracted / processed tables and generated name lists
+*.parquet
+*.feather
+*.csv
+*.tsv
+*.jsonl
+*.npy
+*.npz
+*.h5
+
+# Archives and local databases (downloads, server storage)
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.tgz
+*.db
+*.sqlite
+*.sqlite3
+
+# Model binaries: only the frozen main model is versioned (0.3 MB, hash pinned in configs/detection.yaml).
+# Names, sizes and SHA-256 of all models are in docs/STATUS.md.
+*.joblib
+*.pkl
+*.onnx
+!models/rf_fs1.0_20261221_dc/model.joblib
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# Python caches
+__pycache__/
+*.pyc
+
+# NOTE: .gitignore cannot filter by file size. Files over 50 MB are covered by the types above and by data/ and
+# results/. Before pushing a new kind of file, check sizes with:
+#   git ls-files -z | xargs -0 du -k | sort -nr | head

@@ -1,0 +1,177 @@
+{
+ "alerts": [
+  {
+   "kind": "window",
+   "alert_id": "a-000004",
+   "created_utc": "2026-12-07T10:15:34.400Z",
+   "severity": "MEDIUM",
+   "status": "new",
+   "agent_id": "win-vm-01",
+   "event_id": null,
+   "qname": null,
+   "registered_domain": "exfil-lab.test",
+   "p_exfil": null,
+   "allowlisted": false,
+   "top_features": null,
+   "window": {
+    "window_s": 600,
+    "start_utc": "2026-12-07T10:10:00.000Z",
+    "volume": 812,
+    "flagged": 14,
+    "level": "HIGH",
+    "truncated": false,
+    "example_qnames": [
+     "mfrggzdfmztwq2lk.exfil-lab.test"
+    ],
+    "processes": [
+     "helper.exe"
+    ]
+   },
+   "scoring": {
+    "scorer": "window_rule",
+    "model_id": "rf_fs1.0_19700101_fixture",
+    "model_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "feature_spec_version": "1.0",
+    "detection_config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "engine_version": "0.1.0"
+   },
+   "source_process": null,
+   "triage": {
+    "by": null,
+    "at": null,
+    "note": null
+   }
+  },
+  {
+   "kind": "query",
+   "alert_id": "a-000003",
+   "created_utc": "2026-12-07T10:15:33.400Z",
+   "severity": "INFO",
+   "status": "new",
+   "agent_id": "win-vm-01",
+   "event_id": "3f2b9c1e-0000-4000-8000-000000000103",
+   "qname": "mfrggzdfmztwq2lk.trusted-zone.test",
+   "registered_domain": "trusted-zone.test",
+   "p_exfil": 0.9,
+   "allowlisted": true,
+   "top_features": [
+    {
+     "name": "sub_entropy",
+     "value": 3.5
+    },
+    {
+     "name": "sub_len",
+     "value": 16
+    }
+   ],
+   "window": null,
+   "scoring": {
+    "scorer": "rf",
+    "model_id": "rf_fs1.0_19700101_fixture",
+    "model_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "feature_spec_version": "1.0",
+    "detection_config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "engine_version": "0.1.0"
+   },
+   "source_process": {
+    "pid": 4512,
+    "guid": "{00000000-0000-0000-0000-000000000002}",
+    "name": "helper.exe",
+    "image_path": "C:\\Users\\Public\\Documents\\helper.exe",
+    "tags": [
+     "user_writable_path"
+    ]
+   },
+   "triage": {
+    "by": null,
+    "at": null,
+    "note": null
+   }
+  },
+  {
+   "kind": "query",
+   "alert_id": "a-000002",
+   "created_utc": "2026-12-07T10:15:32.400Z",
+   "severity": "MEDIUM",
+   "status": "ack",
+   "agent_id": "win-vm-01",
+   "event_id": "3f2b9c1e-0000-4000-8000-000000000102",
+   "qname": "mfrggzdfmztwq2lk.cdn-like.test",
+   "registered_domain": "cdn-like.test",
+   "p_exfil": 0.4,
+   "allowlisted": false,
+   "top_features": [
+    {
+     "name": "sub_entropy",
+     "value": 3.5
+    },
+    {
+     "name": "sub_len",
+     "value": 16
+    }
+   ],
+   "window": null,
+   "scoring": {
+    "scorer": "rf",
+    "model_id": "rf_fs1.0_19700101_fixture",
+    "model_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "feature_spec_version": "1.0",
+    "detection_config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "engine_version": "0.1.0"
+   },
+   "source_process": null,
+   "triage": {
+    "by": "analyst1",
+    "at": "2026-12-07T10:20:00.000Z",
+    "note": "checking"
+   }
+  },
+  {
+   "kind": "query",
+   "alert_id": "a-000001",
+   "created_utc": "2026-12-07T10:15:31.400Z",
+   "severity": "HIGH",
+   "status": "new",
+   "agent_id": "win-vm-01",
+   "event_id": "3f2b9c1e-0000-4000-8000-000000000101",
+   "qname": "mfrggzdfmztwq2lk.exfil-lab.test",
+   "registered_domain": "exfil-lab.test",
+   "p_exfil": 0.97,
+   "allowlisted": false,
+   "top_features": [
+    {
+     "name": "sub_entropy",
+     "value": 3.5
+    },
+    {
+     "name": "sub_len",
+     "value": 16
+    }
+   ],
+   "window": null,
+   "scoring": {
+    "scorer": "rf",
+    "model_id": "rf_fs1.0_19700101_fixture",
+    "model_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "feature_spec_version": "1.0",
+    "detection_config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "engine_version": "0.1.0"
+   },
+   "source_process": {
+    "pid": 4512,
+    "guid": "{00000000-0000-0000-0000-000000000002}",
+    "name": "helper.exe",
+    "image_path": "C:\\Users\\Public\\Documents\\helper.exe",
+    "tags": [
+     "user_writable_path"
+    ]
+   },
+   "triage": {
+    "by": null,
+    "at": null,
+    "note": null
+   }
+  }
+ ],
+ "next_cursor": null
+}

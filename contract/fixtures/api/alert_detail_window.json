@@ -1,0 +1,48 @@
+{
+ "alert": {
+  "kind": "window",
+  "alert_id": "a-000004",
+  "created_utc": "2026-12-07T10:15:34.400Z",
+  "severity": "MEDIUM",
+  "status": "new",
+  "agent_id": "win-vm-01",
+  "event_id": null,
+  "qname": null,
+  "registered_domain": "exfil-lab.test",
+  "p_exfil": null,
+  "allowlisted": false,
+  "top_features": null,
+  "window": {
+   "window_s": 600,
+   "start_utc": "2026-12-07T10:10:00.000Z",
+   "volume": 812,
+   "flagged": 14,
+   "level": "HIGH",
+   "truncated": false,
+   "example_qnames": [
+    "mfrggzdfmztwq2lk.exfil-lab.test"
+   ],
+   "processes": [
+    "helper.exe"
+   ]
+  },
+  "scoring": {
+   "scorer": "window_rule",
+   "model_id": "rf_fs1.0_19700101_fixture",
+   "model_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "feature_spec_version": "1.0",
+   "detection_config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "engine_version": "0.1.0"
+  },
+  "source_process": null,
+  "triage": {
+   "by": null,
+   "at": null,
+   "note": null
+  }
+ },
+ "event": null,
+ "related_alert_ids": [
+  "a-000001"
+ ]
+}

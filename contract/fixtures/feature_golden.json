@@ -1,0 +1,94 @@
+[
+ {
+  "qname": "mfrggzdfmztwq2lk.exfil-lab.test",
+  "registered_domain": "exfil-lab.test",
+  "sub": "mfrggzdfmztwq2lk",
+  "features": {
+   "sub_len": 16,
+   "sub_num_labels": 1,
+   "max_label_len": 16,
+   "mean_label_len": 16.0,
+   "sub_entropy": 3.5,
+   "digit_ratio": 0.0625,
+   "alpha_ratio": 0.9375,
+   "other_ratio": 0.0,
+   "hex_ratio": 0.25,
+   "vowel_ratio": 0.0,
+   "longest_digit_run": 1,
+   "longest_consonant_run": 13,
+   "unique_char_ratio": 0.75,
+   "charset_hex": 0,
+   "charset_base32": 1,
+   "charset_b64url": 1
+  }
+ },
+ {
+  "qname": "www.example.com",
+  "registered_domain": "example.com",
+  "sub": "www",
+  "features": {
+   "sub_len": 3,
+   "sub_num_labels": 1,
+   "max_label_len": 3,
+   "mean_label_len": 3.0,
+   "sub_entropy": 0.0,
+   "digit_ratio": 0.0,
+   "alpha_ratio": 1.0,
+   "other_ratio": 0.0,
+   "hex_ratio": 0.0,
+   "vowel_ratio": 0.0,
+   "longest_digit_run": 0,
+   "longest_consonant_run": 3,
+   "unique_char_ratio": 0.3333,
+   "charset_hex": 0,
+   "charset_base32": 1,
+   "charset_b64url": 1
+  }
+ },
+ {
+  "qname": "example.com",
+  "registered_domain": "example.com",
+  "sub": "",
+  "features": {
+   "sub_len": 0,
+   "sub_num_labels": 0,
+   "max_label_len": 0,
+   "mean_label_len": 0.0,
+   "sub_entropy": 0.0,
+   "digit_ratio": 0.0,
+   "alpha_ratio": 0.0,
+   "other_ratio": 0.0,
+   "hex_ratio": 0.0,
+   "vowel_ratio": 0.0,
+   "longest_digit_run": 0,
+   "longest_consonant_run": 0,
+   "unique_char_ratio": 0.0,
+   "charset_hex": 0,
+   "charset_base32": 0,
+   "charset_b64url": 0
+  }
+ },
+ {
+  "qname": "4a7f9c21b3e05d88aa10.c2.exfil-lab.test",
+  "registered_domain": "exfil-lab.test",
+  "sub": "4a7f9c21b3e05d88aa10.c2",
+  "features": {
+   "sub_len": 23,
+   "sub_num_labels": 2,
+   "max_label_len": 20,
+   "mean_label_len": 11.0,
+   "sub_entropy": 3.7888,
+   "digit_ratio": 0.5909,
+   "alpha_ratio": 0.4091,
+   "other_ratio": 0.0,
+   "hex_ratio": 1.0,
+   "vowel_ratio": 0.4444,
+   "longest_digit_run": 2,
+   "longest_consonant_run": 1,
+   "unique_char_ratio": 0.6818,
+   "charset_hex": 1,
+   "charset_base32": 0,
+   "charset_b64url": 1
+  }
+ }
+]

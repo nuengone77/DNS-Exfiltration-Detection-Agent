@@ -1,0 +1,17 @@
+{
+ "incidents": [
+  {
+   "incident_id": "i-000001",
+   "agent_id": "win-vm-01",
+   "registered_domain": "exfil-lab.test",
+   "first_utc": "2026-12-07T10:15:31.400Z",
+   "last_utc": "2026-12-07T10:15:34.400Z",
+   "alert_count": 2,
+   "max_severity": "HIGH",
+   "processes": [
+    "helper.exe"
+   ]
+  }
+ ],
+ "next_cursor": null
+}

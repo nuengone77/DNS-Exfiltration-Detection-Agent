@@ -1,0 +1,579 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "api.schema.json",
+ "title": "Response bodies (contract sections 3 and 5)",
+ "$defs": {
+  "error": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "error"
+   ],
+   "properties": {
+    "error": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "code",
+      "message"
+     ],
+     "properties": {
+      "code": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "message": {
+       "type": "string",
+       "maxLength": 500
+      }
+     }
+    }
+   }
+  },
+  "events_response": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "batch_seq",
+    "accepted",
+    "duplicate_events",
+    "rejected",
+    "server_time_utc"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "accepted",
+      "duplicate"
+     ]
+    },
+    "batch_seq": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "accepted": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "duplicate_events": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "rejected": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "event_id",
+       "reason"
+      ],
+      "properties": {
+       "event_id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 64
+       },
+       "reason": {
+        "enum": [
+         "unknown_schema_version",
+         "qname_too_long",
+         "bad_timestamp",
+         "agent_id_mismatch",
+         "schema_invalid"
+        ]
+       }
+      }
+     }
+    },
+    "server_time_utc": {
+     "type": "string",
+     "maxLength": 24,
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+    }
+   }
+  },
+  "summary": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "since",
+    "server_time_utc",
+    "alerts_by_severity",
+    "alerts_over_time",
+    "events",
+    "agents_online",
+    "agents_silent",
+    "scoring_available",
+    "model"
+   ],
+   "properties": {
+    "since": {
+     "type": "string",
+     "maxLength": 24,
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+    },
+    "server_time_utc": {
+     "type": "string",
+     "maxLength": 24,
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+    },
+    "alerts_by_severity": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "HIGH",
+      "MEDIUM",
+      "INFO"
+     ],
+     "properties": {
+      "HIGH": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "MEDIUM": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "INFO": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      }
+     }
+    },
+    "alerts_over_time": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "start_utc",
+       "HIGH",
+       "MEDIUM",
+       "INFO"
+      ],
+      "properties": {
+       "start_utc": {
+        "type": "string",
+        "maxLength": 24,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+       },
+       "HIGH": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "MEDIUM": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "INFO": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      }
+     }
+    },
+    "events": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "agents_online": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "agents_silent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "scoring_available": {
+     "type": "boolean"
+    },
+    "model": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "model_id",
+      "model_sha256",
+      "created_utc"
+     ],
+     "properties": {
+      "model_id": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "model_sha256": {
+       "type": "string",
+       "maxLength": 64,
+       "pattern": "^[0-9a-f]{64}"
+      },
+      "created_utc": {
+       "type": "string",
+       "maxLength": 40
+      }
+     }
+    }
+   }
+  },
+  "alerts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "alerts",
+    "next_cursor"
+   ],
+   "properties": {
+    "alerts": {
+     "type": "array",
+     "items": {
+      "$ref": "alert.schema.json"
+     }
+    },
+    "next_cursor": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 64
+    }
+   }
+  },
+  "alert_detail": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "alert",
+    "event",
+    "related_alert_ids"
+   ],
+   "properties": {
+    "alert": {
+     "$ref": "alert.schema.json"
+    },
+    "event": {
+     "anyOf": [
+      {
+       "$ref": "event.schema.json"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "related_alert_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 32
+     }
+    }
+   }
+  },
+  "incidents": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "incidents",
+    "next_cursor"
+   ],
+   "properties": {
+    "incidents": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "incident_id",
+       "agent_id",
+       "registered_domain",
+       "first_utc",
+       "last_utc",
+       "alert_count",
+       "max_severity",
+       "processes"
+      ],
+      "properties": {
+       "incident_id": {
+        "type": "string",
+        "maxLength": 64
+       },
+       "agent_id": {
+        "type": "string",
+        "maxLength": 32,
+        "pattern": "^[a-z0-9-]{3,32}(?![\\s\\S])"
+       },
+       "registered_domain": {
+        "type": "string",
+        "maxLength": 253,
+        "minLength": 1
+       },
+       "first_utc": {
+        "type": "string",
+        "maxLength": 24,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+       },
+       "last_utc": {
+        "type": "string",
+        "maxLength": 24,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+       },
+       "alert_count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       },
+       "max_severity": {
+        "enum": [
+         "HIGH",
+         "MEDIUM",
+         "INFO"
+        ]
+       },
+       "processes": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 255
+        }
+       }
+      }
+     }
+    },
+    "next_cursor": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 64
+    }
+   }
+  },
+  "agents": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "agents"
+   ],
+   "properties": {
+    "agents": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "agent_id",
+       "silent",
+       "last_heartbeat_utc",
+       "agent_version",
+       "forward_mode",
+       "spool_bytes",
+       "events_dropped",
+       "gap_events",
+       "prefilter_dropped"
+      ],
+      "properties": {
+       "agent_id": {
+        "type": "string",
+        "maxLength": 32,
+        "pattern": "^[a-z0-9-]{3,32}(?![\\s\\S])"
+       },
+       "silent": {
+        "type": "boolean"
+       },
+       "last_heartbeat_utc": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "agent_version": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 32
+       },
+       "forward_mode": {
+        "enum": [
+         "all",
+         "prefilter",
+         null
+        ]
+       },
+       "spool_bytes": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "events_dropped": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "gap_events": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "prefilter_dropped": {
+        "anyOf": [
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "PF1",
+           "PF2",
+           "PF3"
+          ],
+          "properties": {
+           "PF1": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+           },
+           "PF2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+           },
+           "PF3": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+           }
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "model": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "model_id",
+    "model_sha256",
+    "created_utc",
+    "algorithm",
+    "feature_spec_version",
+    "thresholds",
+    "training_data",
+    "validation",
+    "known_limitations"
+   ],
+   "properties": {
+    "model_id": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "model_sha256": {
+     "type": "string",
+     "maxLength": 64,
+     "pattern": "^[0-9a-f]{64}"
+    },
+    "created_utc": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "algorithm": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "feature_spec_version": {
+     "type": "string",
+     "maxLength": 16
+    },
+    "thresholds": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "t_med",
+      "t_high"
+     ],
+     "properties": {
+      "t_med": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "t_high": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     }
+    },
+    "training_data": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "validation": {
+     "type": "object",
+     "additionalProperties": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "known_limitations": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 1000
+     }
+    }
+   }
+  }
+ }
+}

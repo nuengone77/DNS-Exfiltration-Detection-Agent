@@ -1,0 +1,491 @@
+{
+ "model_id": "rf_fs1.0_20261221_dc",
+ "created_utc": "2026-12-21T06:26:46+00:00",
+ "algorithm": "RandomForestClassifier",
+ "feature_spec_version": "1.0",
+ "feature_names": [
+  "sub_len",
+  "sub_num_labels",
+  "max_label_len",
+  "mean_label_len",
+  "sub_entropy",
+  "digit_ratio",
+  "alpha_ratio",
+  "other_ratio",
+  "hex_ratio",
+  "vowel_ratio",
+  "longest_digit_run",
+  "longest_consonant_run",
+  "unique_char_ratio",
+  "charset_hex",
+  "charset_base32",
+  "charset_b64url"
+ ],
+ "thresholds": {
+  "t_med": 0.0588745541194601,
+  "t_high": 0.630574300115123
+ },
+ "threshold_rule": "t_med = lowest threshold with FPR <= 1% on validation; t_high = lowest threshold whose precision >= 0.95 at assumed attack prevalence 1:100 (pi = 1/101; precision = TPR*pi / (TPR*pi + FPR*(1-pi))), computed from pooled out-of-fold leave-one-family-out grouped-CV scores on train; predict positive if p >= t",
+ "hyperparameters": {
+  "n_estimators": 200,
+  "max_features": "sqrt",
+  "max_depth": 6,
+  "min_samples_leaf": 20,
+  "class_weight": "balanced_subsample",
+  "random_state": 1234
+ },
+ "hyperparameter_selection": {
+  "method": "leave-one-family-out grouped CV on train; metric = mean recall at FPR <= 1% (threshold set per fold on that fold's held-out benign); ties -> higher mean PR-AUC, then grid order",
+  "decision": "DECISIONS 2026-12-21 'Model-selection metric'",
+  "grid": {
+   "n_estimators": [
+    200
+   ],
+   "max_features": [
+    "sqrt"
+   ],
+   "max_depth": [
+    6,
+    10,
+    16,
+    null
+   ],
+   "min_samples_leaf": [
+    1,
+    5,
+    20
+   ],
+   "class_weight": [
+    null,
+    "balanced",
+    "balanced_subsample"
+   ]
+  },
+  "cv_recall_at_fpr1_mean": 0.749726090337174,
+  "cv_recall_at_fpr1_std": 0.43285479118071124,
+  "cv_pr_auc_mean": 0.9918954288088112,
+  "cv_pr_auc_std": 0.013361500875854566,
+  "best_if_selected_by_pr_auc": {
+   "params": {
+    "n_estimators": 200,
+    "max_features": "sqrt",
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "class_weight": "balanced_subsample"
+   },
+   "cv_recall_at_fpr1_mean": 0.6751970857125735,
+   "cv_pr_auc_mean": 0.993720209735098
+  }
+ },
+ "positive_filter": {
+  "min_pos_sub_len": 10,
+  "description": "after the www rule, positive rows with len(sub) <= 10 were dropped in every positive set (train/val/test_unknown/robustness); benign rows not filtered; dedupe after the transforms, before the split",
+  "decision": "DECISIONS 2026-12-21 'Positive label = data-carrying tunnel queries only'",
+  "counts": {
+   "pos_len_filter_graphtunnel": {
+    "min_pos_sub_len": 10,
+    "rule": "drop label-1 rows with len(sub) <= N; 0 = off",
+    "positive_rows_dropped": 129193,
+    "dropped_by_family": {
+     "AndIodine": 42111,
+     "DNS-shell": 6,
+     "cobaltstrike": 2,
+     "dns2tcp": 43252,
+     "iodine": 30508,
+     "tuns": 13314
+    },
+    "kept_by_family": {
+     "AndIodine": 23847,
+     "DNS-shell": 10925,
+     "cobaltstrike": 12886,
+     "dns2tcp": 296,
+     "dnscat2": 64438,
+     "dnspot": 26680,
+     "iodine": 28294,
+     "ozymandns": 8644,
+     "tcp-over-dns": 206741,
+     "tuns": 5211
+    },
+    "dropped_by_role": {
+     "robustness": 42111,
+     "test_unknown": 43254,
+     "train_val": 43828
+    }
+   },
+   "pos_len_filter_lab": {
+    "min_pos_sub_len": 10,
+    "rule": "drop label-1 rows with len(sub) <= N; 0 = off",
+    "positive_rows_dropped": 0
+   }
+  },
+  "inference": "unchanged; short control/polling queries (<= cutoff) are a documented per-query limit"
+ },
+ "www_rule": {
+  "name": "drop_and_strip",
+  "description": "benign rows whose sub is exactly 'www' are dropped and one trailing 'www' label is stripped from GraphTunnel tunnel subs before features, in every split (train/val/test/test_unknown/robustness); stripped rows whose sub becomes empty are dropped; dedupe after the transform.",
+  "decision": "DECISIONS 2026-12-20 (docs/plan_latest.md, 'www artifact rule')",
+  "transform_counts": {
+   "www_transform_graphtunnel": {
+    "rule": "drop_and_strip",
+    "rows_in": 698405,
+    "benign_bare_www_dropped": 43044,
+    "positive_dot_www_stripped": 508511,
+    "positive_not_ending_www_unchanged": 8644,
+    "positive_empty_after_strip_dropped": 0,
+    "rows_out": 655361
+   },
+   "www_transform_lab": {
+    "rule": "drop_and_strip",
+    "rows_in": 15752,
+    "benign_bare_www_dropped": 2194,
+    "positive_dot_www_stripped": 0,
+    "positive_not_ending_www_unchanged": 0,
+    "positive_empty_after_strip_dropped": 0,
+    "rows_out": 13558
+   },
+   "dedupe_after_www_transform_graphtunnel_rows_removed": 0
+  },
+  "inference": "unchanged: the deployed agent/server compute features from the real qname"
+ },
+ "thresholds_oof_info_only": {
+  "t_med_oof": 0.057686001926884674,
+  "t_high_oof": 1.9455098095203837e-05,
+  "t_high_prev_1_in_100": 0.630574300115123,
+  "note": "information only; not the DECISIONS rule; validation design undecided"
+ },
+ "training_data": [
+  {
+   "name": "GraphTunnel-DNS-Tunnel-Datasets",
+   "version_or_date": "GitHub ggyggy666/DNS-Tunnel-Datasets, captures 2023-08..10",
+   "parquet_sha256": "519809a2046bbd07b1cc9d513bcaac4a2955818727086beb5bd303acfe26baf3",
+   "dm2_manifest_sha256": "9034600df7d112176fdcffbde3d7281c6ca678906aaeef3d8acff9e8726cdf75",
+   "files_sha256": "per-pcap sha256 listed in data/processed/manifest.json (DM-2) and the DM-1 report",
+   "folders_used": "tunnel/ minus dns2tcp-key/ (label 1), normal/ (label 0)",
+   "rows": {
+    "train": {
+     "pos": 108868,
+     "neg": 8777
+    },
+    "val": {
+     "pos": 26680,
+     "neg": 1881
+    },
+    "test": {
+     "pos": 0,
+     "neg": 1880
+    }
+   },
+   "license_note": "No LICENSE file; README asks to cite the dataset and the GraphTunnel paper (IEEE document 10636232). No redistribution of raw data."
+  },
+  {
+   "name": "lab_benign (own Windows lab VM, Sysmon Event ID 22, benign only)",
+   "version_or_date": "sessions 2026-12-07 .. 2026-12-14",
+   "files_sha256": {
+    "xml": "f1bd5ad20d12a5bdf45a9152defd6aa1183126df4602ff22cba0906f32b2ab52",
+    "sessions": "0b7151f14cd7c6278d73e4464bea3fb4bad81b7128c77fc2e101dc9546477ac4"
+   },
+   "parquet_sha256": "c9b6314160926cd1df97984cce5982b482fda5e64aa781a1e1ef79a181409777",
+   "rows": {
+    "train": {
+     "pos": 0,
+     "neg": 8887
+    },
+    "val": {
+     "pos": 0,
+     "neg": 1903
+    },
+    "test": {
+     "pos": 0,
+     "neg": 1905
+    }
+   },
+   "license_note": "own lab data from a dedicated VM and accounts; not redistributed"
+  }
+ ],
+ "split": {
+  "group_key": {
+   "positive": "tool_family",
+   "negative": "registered_domain"
+  },
+  "seed": 1234,
+  "assignment_sha256": "e3bfa9afc41b2d5159a792abb2d6aee8f972ba559c46f29ea0eed9fa41e1be86",
+  "val_family": "dnspot",
+  "ratios_negative": {
+   "train": 0.7,
+   "val": 0.15,
+   "test": 0.15
+  }
+ },
+ "class_counts_per_split_and_source": {
+  "robustness|graphtunnel_robustness_benign|0": 125649,
+  "robustness|graphtunnel_robustness_tunnel|1": 23847,
+  "robustness_excluded_overlap|graphtunnel_robustness_benign|0": 19,
+  "test|graphtunnel_benign|0": 1880,
+  "test|lab_benign|0": 1905,
+  "test_unknown|graphtunnel_test_unknown_tunnel|1": 228567,
+  "train|graphtunnel_benign|0": 8777,
+  "train|graphtunnel_tunnel|1": 108868,
+  "train|lab_benign|0": 8887,
+  "val|graphtunnel_benign|0": 1881,
+  "val|graphtunnel_tunnel|1": 26680,
+  "val|lab_benign|0": 1903
+ },
+ "validation_metrics": {
+  "pr_auc": 0.9999999999999999,
+  "roc_auc": 1.0,
+  "at_t_med": {
+   "threshold": 0.0588745541194601,
+   "tp": 26680,
+   "fp": 37,
+   "fn": 0,
+   "tn": 3747,
+   "precision": 0.9986151139723771,
+   "recall": 1.0,
+   "fpr": 0.009778012684989429,
+   "f1": 0.9993070771766204
+  },
+  "at_t_high": {
+   "threshold": 0.630574300115123,
+   "tp": 26680,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3784,
+   "precision": 1.0,
+   "recall": 1.0,
+   "fpr": 0.0,
+   "f1": 1.0
+  },
+  "per_benign_source": {
+   "graphtunnel_benign": {
+    "n_neg": 1881,
+    "pr_auc": 1.0,
+    "roc_auc": 1.0,
+    "fpr_at_t_med": 0.001063264221158958,
+    "fpr_at_t_high": 0.0,
+    "precision_at_t_med_vs_this_source": 0.9999250431002173
+   },
+   "lab_benign": {
+    "n_neg": 1903,
+    "pr_auc": 1.0,
+    "roc_auc": 1.0,
+    "fpr_at_t_med": 0.01839201261166579,
+    "fpr_at_t_high": 0.0,
+    "precision_at_t_med_vs_this_source": 0.9986898746022833
+   },
+   "non_www_benign_all_sources": {
+    "n_neg": 3784,
+    "pr_auc": 0.9999999999999999,
+    "roc_auc": 1.0,
+    "fpr_at_t_med": 0.009778012684989429,
+    "fpr_at_t_high": 0.0,
+    "precision_at_t_med_vs_this_source": 0.9986151139723771
+   },
+   "graphtunnel_benign_non_www": {
+    "n_neg": 1881,
+    "pr_auc": 1.0,
+    "roc_auc": 1.0,
+    "fpr_at_t_med": 0.001063264221158958,
+    "fpr_at_t_high": 0.0,
+    "precision_at_t_med_vs_this_source": 0.9999250431002173
+   },
+   "lab_benign_non_www": {
+    "n_neg": 1903,
+    "pr_auc": 1.0,
+    "roc_auc": 1.0,
+    "fpr_at_t_med": 0.01839201261166579,
+    "fpr_at_t_high": 0.0,
+    "precision_at_t_med_vs_this_source": 0.9986898746022833
+   }
+  }
+ },
+ "feature_importances": {
+  "max_label_len": 0.2798685496980026,
+  "mean_label_len": 0.2765563085145239,
+  "sub_len": 0.17764939837915977,
+  "unique_char_ratio": 0.0888067675661117,
+  "alpha_ratio": 0.07948969756632507,
+  "sub_entropy": 0.04042940167398399,
+  "digit_ratio": 0.014327946174923566,
+  "longest_digit_run": 0.014063974079823106,
+  "hex_ratio": 0.012361938745612878,
+  "charset_base32": 0.007566091932048674,
+  "charset_b64url": 0.003609898012113038,
+  "other_ratio": 0.0019628607904598402,
+  "longest_consonant_run": 0.0012975819069375501,
+  "charset_hex": 0.0012363799427736267,
+  "sub_num_labels": 0.0007116920353407478,
+  "vowel_ratio": 6.151298185982763e-05
+ },
+ "warnings": [
+  "Validation positives (one family) are separable by a single feature (sub_len, max_label_len, mean_label_len, sub_entropy, unique_char_ratio, sub_num_labels: AUC >= 0.999), so validation is an easy case for a simple length rule; see the grouped-CV numbers for harder families."
+ ],
+ "grouped_cv_per_family": [
+  {
+   "held_out_family": "DNS-shell",
+   "pr_auc": 0.968763589553818,
+   "roc_auc": 0.9823085896204571,
+   "n_pos": 10925,
+   "n_neg": 4353,
+   "t_fpr1": 0.5155999427143007,
+   "recall_at_fpr1": 0.0,
+   "fpr_at_t_fpr1": 0.009878244888582587
+  },
+  {
+   "held_out_family": "dnscat2",
+   "pr_auc": 0.9998798963459167,
+   "roc_auc": 0.9984806588146182,
+   "n_pos": 64438,
+   "n_neg": 4354,
+   "t_fpr1": 0.04310819469589684,
+   "recall_at_fpr1": 1.0,
+   "fpr_at_t_fpr1": 0.009875976113918236
+  },
+  {
+   "held_out_family": "iodine",
+   "pr_auc": 0.9989382293355099,
+   "roc_auc": 0.9981217831997699,
+   "n_pos": 28294,
+   "n_neg": 4351,
+   "t_fpr1": 0.010939126279087328,
+   "recall_at_fpr1": 0.9989043613486959,
+   "fpr_at_t_fpr1": 0.009882785566536429
+  },
+  {
+   "held_out_family": "tuns",
+   "pr_auc": 1.0,
+   "roc_auc": 1.0,
+   "n_pos": 5211,
+   "n_neg": 4606,
+   "t_fpr1": 0.033226815921688385,
+   "recall_at_fpr1": 1.0,
+   "fpr_at_t_fpr1": 0.00998697351280938
+  }
+ ],
+ "test_split_used": true,
+ "library_versions": {
+  "python": "3.13.9",
+  "scikit-learn": "1.10.0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "joblib": "1.6.0",
+  "lightgbm": "4.7.0"
+ },
+ "source_sha256": {
+  "ml/train.py": "7409acfa297f1a2e99e8fc5f6365f307e757859f7cddd2dbe893ab3e0fa60ffa",
+  "ml/split.py": "6b6a3ea0580140737e96ca747ac3638b5fe81131b48828752ff2b69e9489c632",
+  "ml/baselines.py": "847683dce24c357a889214ac6e718858417fb625dcf2df07a9a5ce7d3f2d2f33",
+  "ml/analysis.py": "562a7c96c97a10150bae7ad2c64b070d1210b95432d65a47d627927375e49fd5",
+  "ml/lab_benign.py": "741693bc74ad4130f6c10a124b171fd29fc9f3c0f8cdea7fd4f576030968c539",
+  "eval/metrics.py": "465f7e63d9949fd8e019068ec24a9734c7a265c06b68e54621d3b8f343244ee4",
+  "features/lexical.py": "acfb19ce630ee233538b594e4d507575e951c4956caddf37228cdcdd99078b62",
+  "features/build.py": "1f33c0edeef5cb2a92cb233b52d3e0f2542b3d307484996bfcc86d21630628a0",
+  "common/domain.py": "d9a4bbcb7adb1f37c47a58748abba88cbc513f51910901d2586fedf4806bc504"
+ },
+ "known_limitations": [
+  "Positives are 5 tool families in one dataset, all under one registered domain (ggy666.tk); their subs end in the label 'www' (a capture-setup artifact). The drop_and_strip rule removes it for training; models trained with 'keep' learned it as a shortcut (docs/reports/DM-4_training_report.md).",
+  "Validation positives are a single unseen family (dnspot); numbers for other unseen tools may differ (test_unknown is DM-5).",
+  "GraphTunnel benign (normal/) is a domain crawler: ~77% of its usable subs are exactly 'www'.",
+  "Lab benign comes from a single lab machine and is browser-heavy (msedge.exe ~99.6% of unique qnames); Edge built-in DNS/DoH was disabled for the collection, so its names went through the OS resolver.",
+  "CR-001 (non-ASCII bytes in qnames) is still pending; iodine rows with raw bytes were kept unescaped.",
+  "Upper/lower case is removed by contract 7.1 normalization, which discards a cue used by some tunnel tools.",
+  "Class balance in train/val (~75% positives) is unlike real networks; hypothetical precision at low prevalence is a calculation only.",
+  "Per-query model (M1) only; no time-window behaviour.",
+  "Models with suffix _dc were trained on data-carrying positives only (len(sub) > 10 after the www rule): short tunnel control/polling queries (e.g. tuns r1/r2/creset, iodine 8-char polls) are not detected per query by design and are left to window (M2) behaviour (DECISIONS 2026-12-21)."
+ ],
+ "model_sha256": "564ad4d734dd8426bc9ed06c47ef776210d98b45c48a9989db2b5beb1320184f",
+ "model_bytes": 314547,
+ "thresholds_dm4_validation_rule": {
+  "t_med": 0.0588745541194601,
+  "t_high": 1.4057778177689094e-05,
+  "rule": "on validation only: t_med = lowest threshold with FPR <= 1%; t_high = lowest threshold with precision >= 0.95; predict positive if p >= t",
+  "status": "replaced 2026-12-21"
+ },
+ "threshold_rule_decision": "DECISIONS 2026-12-21 'Threshold selection rule' (revised) and 'Model for DM-5' (docs/plan_latest.md section 21)",
+ "thresholds_detail": {
+  "prior": 0.009900990099009901,
+  "prevalence_odds": "1:100",
+  "min_precision": 0.95,
+  "t_high_on_train_oof": {
+   "threshold": 0.630574300115123,
+   "tp": 43057,
+   "fp": 3,
+   "fn": 65811,
+   "tn": 17661,
+   "precision": 0.9999303297724106,
+   "recall": 0.39549729948194146,
+   "fpr": 0.00016983695652173913,
+   "f1": 0.5668079616660524,
+   "precision_at_prior": 0.9588255074718005,
+   "recall_per_family": {
+    "DNS-shell": 0.0,
+    "dnscat2": 0.6681926813370992,
+    "iodine": 0.0,
+    "tuns": 0.0
+   },
+   "fpr_gt_benign": 0.0,
+   "fpr_lab_benign": 0.00033757173399347364
+  },
+  "t_high_on_validation": {
+   "threshold": 0.630574300115123,
+   "tp": 26680,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3784,
+   "precision": 1.0,
+   "recall": 1.0,
+   "fpr": 0.0,
+   "f1": 1.0
+  },
+  "t_high_on_validation_per_source_fpr": {
+   "graphtunnel_benign": 0.0,
+   "lab_benign": 0.0,
+   "non_www_benign_all_sources": 0.0,
+   "graphtunnel_benign_non_www": 0.0,
+   "lab_benign_non_www": 0.0
+  }
+ },
+ "frozen": {
+  "frozen_at": "2026-12-21T06:43:06+00:00",
+  "model_sha256": "564ad4d734dd8426bc9ed06c47ef776210d98b45c48a9989db2b5beb1320184f",
+  "model_bytes": 314547,
+  "thresholds": {
+   "t_med": 0.0588745541194601,
+   "t_high": 0.630574300115123
+  },
+  "split_file": "data/processed/split_assignments_dc.parquet",
+  "split_file_sha256": "dee7c6fab5d206f56113c1034055848a3924fbaf1813e9a307c7916327cdf164",
+  "assignment_sha256": "e3bfa9afc41b2d5159a792abb2d6aee8f972ba559c46f29ea0eed9fa41e1be86",
+  "www_rule": "drop_and_strip",
+  "min_pos_sub_len": 10,
+  "feature_spec_version": "1.0",
+  "feature_names": [
+   "sub_len",
+   "sub_num_labels",
+   "max_label_len",
+   "mean_label_len",
+   "sub_entropy",
+   "digit_ratio",
+   "alpha_ratio",
+   "other_ratio",
+   "hex_ratio",
+   "vowel_ratio",
+   "longest_digit_run",
+   "longest_consonant_run",
+   "unique_char_ratio",
+   "charset_hex",
+   "charset_base32",
+   "charset_b64url"
+  ],
+  "decision": "DECISIONS 2026-12-21 'Threshold selection rule' (revised) and 'Model for DM-5' (docs/plan_latest.md section 21)",
+  "note": "ml/evaluate.py refuses to run if the model hash, thresholds or split file differ from this block"
+ },
+ "test_run": {
+  "started_at": "2026-12-21T06:47:05+00:00",
+  "status": "finished",
+  "script": "ml/evaluate.py",
+  "finished_at": "2026-12-21T06:47:37+00:00",
+  "results": "results/dm5/dm5_test_results.json",
+  "results_sha256": "dcd22049ea3a7276345e2d2ce2ac7aa4fea23a84d87185d549a5359923dbd25d"
+ }
+}

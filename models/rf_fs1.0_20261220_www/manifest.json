@@ -1,0 +1,329 @@
+{
+ "model_id": "rf_fs1.0_20261220_www",
+ "created_utc": "2026-12-20T11:45:56+00:00",
+ "algorithm": "RandomForestClassifier",
+ "feature_spec_version": "1.0",
+ "feature_names": [
+  "sub_len",
+  "sub_num_labels",
+  "max_label_len",
+  "mean_label_len",
+  "sub_entropy",
+  "digit_ratio",
+  "alpha_ratio",
+  "other_ratio",
+  "hex_ratio",
+  "vowel_ratio",
+  "longest_digit_run",
+  "longest_consonant_run",
+  "unique_char_ratio",
+  "charset_hex",
+  "charset_base32",
+  "charset_b64url"
+ ],
+ "thresholds": {
+  "t_med": 0.9557451496615446,
+  "t_high": 0.000600328947368421
+ },
+ "threshold_rule": "on validation only: t_med = lowest threshold with FPR <= 1%; t_high = lowest threshold with precision >= 0.95; predict positive if p >= t",
+ "hyperparameters": {
+  "n_estimators": 100,
+  "max_depth": null,
+  "min_samples_leaf": 1,
+  "max_features": "sqrt",
+  "class_weight": null,
+  "random_state": 1234
+ },
+ "hyperparameter_selection": {
+  "method": "grouped CV on train, mean PR-AUC",
+  "grid": {
+   "n_estimators": [
+    100,
+    300
+   ],
+   "max_depth": [
+    null,
+    10
+   ],
+   "min_samples_leaf": [
+    1,
+    5
+   ],
+   "max_features": [
+    "sqrt",
+    0.5
+   ],
+   "class_weight": [
+    null,
+    "balanced"
+   ]
+  },
+  "cv_pr_auc_mean": 0.9390841826645568,
+  "cv_pr_auc_std": 0.05953060438604007
+ },
+ "www_rule": {
+  "name": "drop_and_strip",
+  "description": "benign rows whose sub is exactly 'www' are dropped and one trailing 'www' label is stripped from GraphTunnel tunnel subs before features, in every split (train/val/test/test_unknown/robustness); stripped rows whose sub becomes empty are dropped; dedupe after the transform.",
+  "decision": "DECISIONS 2026-12-20 (docs/plan_latest.md, 'www artifact rule')",
+  "transform_counts": {
+   "www_transform_graphtunnel": {
+    "rule": "drop_and_strip",
+    "rows_in": 698405,
+    "benign_bare_www_dropped": 43044,
+    "positive_dot_www_stripped": 508511,
+    "positive_not_ending_www_unchanged": 8644,
+    "positive_empty_after_strip_dropped": 0,
+    "rows_out": 655361
+   },
+   "www_transform_lab": {
+    "rule": "drop_and_strip",
+    "rows_in": 15752,
+    "benign_bare_www_dropped": 2194,
+    "positive_dot_www_stripped": 0,
+    "positive_not_ending_www_unchanged": 0,
+    "positive_empty_after_strip_dropped": 0,
+    "rows_out": 13558
+   },
+   "dedupe_after_www_transform_graphtunnel_rows_removed": 0
+  },
+  "inference": "unchanged: the deployed agent/server compute features from the real qname"
+ },
+ "thresholds_oof_info_only": {
+  "t_med_oof": 0.9465426322783604,
+  "t_high_oof": 0.00031746031746031746,
+  "t_high_prev_1_in_100": Infinity,
+  "note": "information only; not the DECISIONS rule; validation design undecided"
+ },
+ "training_data": [
+  {
+   "name": "GraphTunnel-DNS-Tunnel-Datasets",
+   "version_or_date": "GitHub ggyggy666/DNS-Tunnel-Datasets, captures 2023-08..10",
+   "parquet_sha256": "519809a2046bbd07b1cc9d513bcaac4a2955818727086beb5bd303acfe26baf3",
+   "dm2_manifest_sha256": "9034600df7d112176fdcffbde3d7281c6ca678906aaeef3d8acff9e8726cdf75",
+   "files_sha256": "per-pcap sha256 listed in data/processed/manifest.json (DM-2) and the DM-1 report",
+   "folders_used": "tunnel/ minus dns2tcp-key/ (label 1), normal/ (label 0)",
+   "rows": {
+    "train": {
+     "pos": 152696,
+     "neg": 8777
+    },
+    "val": {
+     "pos": 26680,
+     "neg": 1881
+    },
+    "test": {
+     "pos": 0,
+     "neg": 1880
+    }
+   },
+   "license_note": "No LICENSE file; README asks to cite the dataset and the GraphTunnel paper (IEEE document 10636232). No redistribution of raw data."
+  },
+  {
+   "name": "lab_benign (own Windows lab VM, Sysmon Event ID 22, benign only)",
+   "version_or_date": "sessions 2026-12-07 .. 2026-12-14",
+   "files_sha256": {
+    "xml": "f1bd5ad20d12a5bdf45a9152defd6aa1183126df4602ff22cba0906f32b2ab52",
+    "sessions": "0b7151f14cd7c6278d73e4464bea3fb4bad81b7128c77fc2e101dc9546477ac4"
+   },
+   "parquet_sha256": "c9b6314160926cd1df97984cce5982b482fda5e64aa781a1e1ef79a181409777",
+   "rows": {
+    "train": {
+     "pos": 0,
+     "neg": 8887
+    },
+    "val": {
+     "pos": 0,
+     "neg": 1903
+    },
+    "test": {
+     "pos": 0,
+     "neg": 1905
+    }
+   },
+   "license_note": "own lab data from a dedicated VM and accounts; not redistributed"
+  }
+ ],
+ "split": {
+  "group_key": {
+   "positive": "tool_family",
+   "negative": "registered_domain"
+  },
+  "seed": 1234,
+  "assignment_sha256": "ec96959bb61bc0a21900620c59af9d93f1c5a3f161bc4374191cf114d3eec4dd",
+  "val_family": "dnspot",
+  "ratios_negative": {
+   "train": 0.7,
+   "val": 0.15,
+   "test": 0.15
+  }
+ },
+ "class_counts_per_split_and_source": {
+  "robustness|graphtunnel_robustness_benign|0": 125649,
+  "robustness|graphtunnel_robustness_tunnel|1": 65895,
+  "robustness_excluded_overlap|graphtunnel_robustness_benign|0": 19,
+  "robustness_excluded_overlap|graphtunnel_robustness_tunnel|1": 63,
+  "test|graphtunnel_benign|0": 1880,
+  "test|lab_benign|0": 1905,
+  "test_unknown|graphtunnel_test_unknown_tunnel|1": 271821,
+  "train|graphtunnel_benign|0": 8777,
+  "train|graphtunnel_tunnel|1": 152696,
+  "train|lab_benign|0": 8887,
+  "val|graphtunnel_benign|0": 1881,
+  "val|graphtunnel_tunnel|1": 26680,
+  "val|lab_benign|0": 1903
+ },
+ "validation_metrics": {
+  "pr_auc": 0.9885025035033861,
+  "roc_auc": 0.9738689455483674,
+  "at_t_med": {
+   "threshold": 0.9557451496615446,
+   "tp": 0,
+   "fp": 34,
+   "fn": 26680,
+   "tn": 3750,
+   "precision": 0.0,
+   "recall": 0.0,
+   "fpr": 0.008985200845665961,
+   "f1": 0.0
+  },
+  "at_t_high": {
+   "threshold": 0.000600328947368421,
+   "tp": 26680,
+   "fp": 387,
+   "fn": 0,
+   "tn": 3397,
+   "precision": 0.9857021465252891,
+   "recall": 1.0,
+   "fpr": 0.10227272727272728,
+   "f1": 0.9927995981171042
+  },
+  "per_benign_source": {
+   "graphtunnel_benign": {
+    "n_neg": 1881,
+    "pr_auc": 0.9950063915748077,
+    "roc_auc": 0.9798986272414032,
+    "fpr_at_t_med": 0.008506113769271665,
+    "fpr_at_t_high": 0.08506113769271664,
+    "precision_at_t_med_vs_this_source": 0.0
+   },
+   "lab_benign": {
+    "n_neg": 1903,
+    "pr_auc": 0.9924357333303673,
+    "roc_auc": 0.9679089711581413,
+    "fpr_at_t_med": 0.009458749343142408,
+    "fpr_at_t_high": 0.11928533893851813,
+    "precision_at_t_med_vs_this_source": 0.0
+   },
+   "non_www_benign_all_sources": {
+    "n_neg": 3784,
+    "pr_auc": 0.9885025035033861,
+    "roc_auc": 0.9738689455483674,
+    "fpr_at_t_med": 0.008985200845665961,
+    "fpr_at_t_high": 0.10227272727272728,
+    "precision_at_t_med_vs_this_source": 0.0
+   },
+   "graphtunnel_benign_non_www": {
+    "n_neg": 1881,
+    "pr_auc": 0.9950063915748077,
+    "roc_auc": 0.9798986272414032,
+    "fpr_at_t_med": 0.008506113769271665,
+    "fpr_at_t_high": 0.08506113769271664,
+    "precision_at_t_med_vs_this_source": 0.0
+   },
+   "lab_benign_non_www": {
+    "n_neg": 1903,
+    "pr_auc": 0.9924357333303673,
+    "roc_auc": 0.9679089711581413,
+    "fpr_at_t_med": 0.009458749343142408,
+    "fpr_at_t_high": 0.11928533893851813,
+    "precision_at_t_med_vs_this_source": 0.0
+   }
+  }
+ },
+ "feature_importances": {
+  "mean_label_len": 0.22598425504870073,
+  "max_label_len": 0.20180601900531836,
+  "sub_len": 0.17736779943456438,
+  "digit_ratio": 0.09084184925408863,
+  "alpha_ratio": 0.06179727060113163,
+  "longest_digit_run": 0.05476306548592485,
+  "sub_entropy": 0.05388955555184062,
+  "hex_ratio": 0.04310764253819886,
+  "other_ratio": 0.02781948107809831,
+  "unique_char_ratio": 0.013848468328934284,
+  "sub_num_labels": 0.013072730454806213,
+  "charset_base32": 0.011045219122770752,
+  "longest_consonant_run": 0.008903240957143168,
+  "vowel_ratio": 0.006710364713320947,
+  "charset_b64url": 0.005515327102257827,
+  "charset_hex": 0.0035277113229003846
+ },
+ "warnings": [
+  "t_high (0.0006) < t_med (0.956): the DECISIONS rule 'lowest threshold with precision >= 0.95' depends on the validation class balance (26680 pos / 3784 neg) and is reached while FPR = 0.102. HIGH would be wider than MEDIUM. Reported as computed; humans must decide the rule before DM-6.",
+  "Validation positives (one family) are separable by a single feature (sub_len, max_label_len, mean_label_len, sub_entropy, unique_char_ratio, sub_num_labels: AUC >= 0.999), so validation is an easy case for a simple length rule; see the grouped-CV numbers for harder families.",
+  "RF validation recall at t_med is only 0.000 (t_med = 0.9557): some benign names score above every validation positive. Do not deploy this model/threshold pair without a human decision."
+ ],
+ "grouped_cv_per_family": [
+  {
+   "held_out_family": "DNS-shell",
+   "pr_auc": 0.9623851088521981,
+   "roc_auc": 0.9418386973586145,
+   "n_pos": 10931,
+   "n_neg": 4353
+  },
+  {
+   "held_out_family": "dnscat2",
+   "pr_auc": 0.9932121469254714,
+   "roc_auc": 0.9612602695810424,
+   "n_pos": 64438,
+   "n_neg": 4354
+  },
+  {
+   "held_out_family": "iodine",
+   "pr_auc": 0.9624389940009506,
+   "roc_auc": 0.7287994588276262,
+   "n_pos": 58802,
+   "n_neg": 4351
+  },
+  {
+   "held_out_family": "tuns",
+   "pr_auc": 0.8383004808796077,
+   "roc_auc": 0.587651382372227,
+   "n_pos": 18525,
+   "n_neg": 4606
+  }
+ ],
+ "test_split_used": false,
+ "library_versions": {
+  "python": "3.13.9",
+  "scikit-learn": "1.10.0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "joblib": "1.6.0",
+  "lightgbm": "4.7.0"
+ },
+ "source_sha256": {
+  "ml/train.py": "5bd0620f09d2f8b4e93f1fcfd950cca92e351ce94dca897e558ad083d9e8bc65",
+  "ml/split.py": "ae99982abe948fc437d535eedd0dc2db637a22e1747d7c7ec32823515e1ece5a",
+  "ml/baselines.py": "2696e1d5865f50ec8232fa5410a7cc5e2e6f11320252c1dc65ff5788f835c844",
+  "ml/analysis.py": "21ecab9397910943c3c11f3df5f3ca99ad6d1d0f022b66331a8bdf04c42dd12d",
+  "ml/lab_benign.py": "741693bc74ad4130f6c10a124b171fd29fc9f3c0f8cdea7fd4f576030968c539",
+  "eval/metrics.py": "465f7e63d9949fd8e019068ec24a9734c7a265c06b68e54621d3b8f343244ee4",
+  "features/lexical.py": "acfb19ce630ee233538b594e4d507575e951c4956caddf37228cdcdd99078b62",
+  "features/build.py": "1f33c0edeef5cb2a92cb233b52d3e0f2542b3d307484996bfcc86d21630628a0",
+  "common/domain.py": "d9a4bbcb7adb1f37c47a58748abba88cbc513f51910901d2586fedf4806bc504"
+ },
+ "known_limitations": [
+  "Positives are 5 tool families in one dataset, all under one registered domain (ggy666.tk); their subs end in the label 'www' (a capture-setup artifact). The drop_and_strip rule removes it for training; models trained with 'keep' learned it as a shortcut (docs/reports/DM-4_training_report.md).",
+  "Validation positives are a single unseen family (dnspot); numbers for other unseen tools may differ (test_unknown is DM-5).",
+  "GraphTunnel benign (normal/) is a domain crawler: ~77% of its usable subs are exactly 'www'.",
+  "Lab benign comes from a single lab machine and is browser-heavy (msedge.exe ~99.6% of unique qnames); Edge built-in DNS/DoH was disabled for the collection, so its names went through the OS resolver.",
+  "CR-001 (non-ASCII bytes in qnames) is still pending; iodine rows with raw bytes were kept unescaped.",
+  "Upper/lower case is removed by contract 7.1 normalization, which discards a cue used by some tunnel tools.",
+  "Class balance in train/val (~75% positives) is unlike real networks; hypothetical precision at low prevalence is a calculation only.",
+  "Per-query model (M1) only; no time-window behaviour."
+ ],
+ "model_sha256": "2e9101b8ecfbbb6d13e1ba41510888bd6165e22432a3bdddde4a7913e64462e0",
+ "model_bytes": 2027859
+}

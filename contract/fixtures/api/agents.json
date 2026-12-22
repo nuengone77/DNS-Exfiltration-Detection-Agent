@@ -1,0 +1,30 @@
+{
+ "agents": [
+  {
+   "agent_id": "win-vm-01",
+   "silent": false,
+   "last_heartbeat_utc": "2026-12-07T10:16:00.000Z",
+   "agent_version": "0.1.0",
+   "forward_mode": "all",
+   "spool_bytes": 120394,
+   "events_dropped": 0,
+   "gap_events": 0,
+   "prefilter_dropped": {
+    "PF1": 0,
+    "PF2": 0,
+    "PF3": 0
+   }
+  },
+  {
+   "agent_id": "win-vm-02",
+   "silent": true,
+   "last_heartbeat_utc": null,
+   "agent_version": null,
+   "forward_mode": null,
+   "spool_bytes": null,
+   "events_dropped": null,
+   "gap_events": null,
+   "prefilter_dropped": null
+  }
+ ]
+}

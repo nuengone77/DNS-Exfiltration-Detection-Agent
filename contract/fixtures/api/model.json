@@ -1,0 +1,21 @@
+{
+ "model_id": "rf_fs1.0_19700101_fixture",
+ "model_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "created_utc": "1970-01-01T00:00:00+00:00",
+ "algorithm": "RandomForestClassifier",
+ "feature_spec_version": "1.0",
+ "thresholds": {
+  "t_med": 0.2,
+  "t_high": 0.8
+ },
+ "training_data": [
+  "FIXTURE: made-up values, not a real result"
+ ],
+ "validation": {
+  "recall": 0.5,
+  "fpr": 0.01
+ },
+ "known_limitations": [
+  "FIXTURE: replace with the text of the model card"
+ ]
+}

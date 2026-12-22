@@ -1,0 +1,418 @@
+{
+ "model_id": "rf_fs1.0_20261221_syn2",
+ "created_utc": "2026-12-21T17:51:00+00:00",
+ "algorithm": "RandomForestClassifier",
+ "feature_spec_version": "1.0",
+ "feature_names": [
+  "sub_len",
+  "sub_num_labels",
+  "max_label_len",
+  "mean_label_len",
+  "sub_entropy",
+  "digit_ratio",
+  "alpha_ratio",
+  "other_ratio",
+  "hex_ratio",
+  "vowel_ratio",
+  "longest_digit_run",
+  "longest_consonant_run",
+  "unique_char_ratio",
+  "charset_hex",
+  "charset_base32",
+  "charset_b64url"
+ ],
+ "thresholds": {
+  "t_med": 0.6562682233428851,
+  "t_high": Infinity
+ },
+ "threshold_rule": "t_med = lowest t with FPR <= 1% on pooled OOF benign of the LOGO CV on train (validation-based value reported); t_high = DECISIONS rule (OOF, precision >= 0.95 at 1:100, pi = 1/101); inf = unreachable",
+ "thresholds_detail": {
+  "t_med_oof": 0.6562682233428851,
+  "t_high_oof": Infinity,
+  "at_t_med_oof": {
+   "threshold": 0.6562682233428851,
+   "tp": 147591,
+   "fp": 176,
+   "fn": 68487,
+   "tn": 17488,
+   "precision": 0.9988089356892946,
+   "recall": 0.6830450115236165,
+   "fpr": 0.009963768115942028,
+   "f1": 0.811285025216782,
+   "precision_at_1_in_100": 0.40671438355823825,
+   "fpr_gt_benign": 0.009000797539022444,
+   "fpr_lab_benign": 0.010914819399122314,
+   "recall_per_group": {
+    "DNS-shell": 0.0,
+    "dnscat2": 1.0,
+    "iodine": 0.0004948045522018803,
+    "syn:P02_s12_seq_sess": 0.25239971708598563,
+    "syn:P04_s24_sess": 0.9983833484894412,
+    "syn:P05_s32_plain": 0.9994947964029504,
+    "syn:P06_s48_seq": 0.9990906335253107,
+    "syn:P07_s63_full": 0.9981812670506214,
+    "syn:P08_s20_pfx_up": 0.10841669192684653,
+    "syn:P10_s16_2lab": 0.9792866525209659,
+    "syn:P11_s24_2lab_sess": 0.9975750227341619,
+    "syn:P13_s20_4lab": 0.6518203883495146,
+    "syn:P15_s40_seqsess_dash": 0.9983833484894412,
+    "syn:P16_s14_pfx_up_2lab": 0.0,
+    "tuns": 1.0
+   }
+  },
+  "at_t_high_oof": null,
+  "max_precision_at_1_in_100": {
+   "precision": 0.8072461282767837,
+   "threshold": 0.999500970492039,
+   "recall": 0.023709030998065515,
+   "fpr": 5.661231884057971e-05,
+   "fp": 1
+  },
+  "oof_ranking": {
+   "pr_auc": 0.9982706040070219,
+   "roc_auc": 0.9836289347979851,
+   "n_pos": 216078,
+   "n_neg": 17664
+  },
+  "t_med_val": 0.22776346657289634
+ },
+ "hyperparameters": {
+  "n_estimators": 200,
+  "max_features": "sqrt",
+  "max_depth": 16,
+  "min_samples_leaf": 5,
+  "class_weight": "balanced_subsample",
+  "random_state": 1234
+ },
+ "selection": {
+  "metric": "LOGO over all positive groups on train, recall at FPR <= 1% (per-fold threshold), mean; ties -> PR-AUC",
+  "variant": "unweighted",
+  "logo": {
+   "params": {
+    "n_estimators": 200,
+    "max_features": "sqrt",
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "class_weight": "balanced_subsample"
+   },
+   "mean_recall_at_fpr1": 0.8140755716701827,
+   "worst": {
+    "group": "syn:P16_s14_pfx_up_2lab",
+    "recall_at_fpr1": 0.0
+   },
+   "mean_recall_graphtunnel_groups": 0.750100817842856,
+   "mean_recall_synthetic_groups": 0.8373391185164833,
+   "mean_pr_auc": 0.9953950632261283,
+   "mean_fpr_gt_benign": 0.0071584514958218685,
+   "mean_fpr_lab_benign": 0.011563359937451525,
+   "per_group": {
+    "DNS-shell": 0.999908466819222,
+    "dnscat2": 1.0,
+    "iodine": 0.0004948045522018803,
+    "syn:P02_s12_seq_sess": 0.29231080125290493,
+    "syn:P04_s24_sess": 0.9334141659088613,
+    "syn:P05_s32_plain": 0.9980802263312115,
+    "syn:P06_s48_seq": 0.9992927149641305,
+    "syn:P07_s63_full": 0.9981812670506214,
+    "syn:P08_s20_pfx_up": 0.9917146610083863,
+    "syn:P10_s16_2lab": 0.9991916742447207,
+    "syn:P11_s24_2lab_sess": 0.9992927149641305,
+    "syn:P13_s20_4lab": 0.999757281553398,
+    "syn:P15_s40_seqsess_dash": 0.9994947964029504,
+    "syn:P16_s14_pfx_up_2lab": 0.0,
+    "tuns": 1.0
+   },
+   "seconds": 101.0
+  },
+  "gt4_logo_dm4_comparable": {
+   "mean_recall_at_fpr1": 0.5848981493281414,
+   "worst": {
+    "group": "iodine",
+    "recall_at_fpr1": 0.0011309818336042977
+   },
+   "mean_recall_graphtunnel_groups": 0.5848981493281414,
+   "mean_recall_synthetic_groups": NaN,
+   "mean_pr_auc": 0.9873851803248561,
+   "mean_fpr_gt_benign": 0.008090126479260462,
+   "mean_fpr_lab_benign": 0.011697084959953934,
+   "per_group": {
+    "DNS-shell": 0.5756521739130435,
+    "dnscat2": 1.0,
+    "iodine": 0.0011309818336042977,
+    "tuns": 0.7628094415659182
+   }
+  }
+ },
+ "synthetic_weighting": {
+  "variant": "unweighted",
+  "rule": "unweighted (all rows weight 1)"
+ },
+ "strip_rule": "DM-4d (DECISIONS 2026-12-21): synthetic TRAINING names have the generator meta labels removed before features: seq/session/counter labels are dropped and the seq/session parts of dash-joined labels are removed; data labels and fixed prefixes ('up', 'd') stay (ml.synthetic.strip_meta mode 'remove'). The data-carrying filter (len(sub) <= 10 dropped) is re-applied AFTER stripping, then dedupe on the new qname, then the same cap. qname_orig keeps the original generator name. Held-out profiles are not stripped and not used.",
+ "strip_counts": {
+  "rule": "DM-4d (DECISIONS 2026-12-21): synthetic TRAINING names have the generator meta labels removed before features: seq/session/counter labels are dropped and the seq/session parts of dash-joined labels are removed; data labels and fixed prefixes ('up', 'd') stay (ml.synthetic.strip_meta mode 'remove'). The data-carrying filter (len(sub) <= 10 dropped) is re-applied AFTER stripping, then dedupe on the new qname, then the same cap. qname_orig keeps the original generator name. Held-out profiles are not stripped and not used.",
+  "rows_in": 352467,
+  "dropped_by_refilter": 88670,
+  "dedupe_removed": 12531,
+  "rows_out": 251266,
+  "by_profile": {
+   "P01_s8_seq_sess": {
+    "before": 88194,
+    "after_refilter": 0,
+    "after_dedupe": 0
+   },
+   "P02_s12_seq_sess": {
+    "before": 59704,
+    "after_refilter": 59539,
+    "after_dedupe": 48932
+   },
+   "P04_s24_sess": {
+    "before": 31094,
+    "after_refilter": 31005,
+    "after_dedupe": 30385
+   },
+   "P05_s32_plain": {
+    "before": 20061,
+    "after_refilter": 20061,
+    "after_dedupe": 20058
+   },
+   "P06_s48_seq": {
+    "before": 15568,
+    "after_refilter": 15553,
+    "after_dedupe": 15551
+   },
+   "P07_s63_full": {
+    "before": 11318,
+    "after_refilter": 11279,
+    "after_dedupe": 11278
+   },
+   "P08_s20_pfx_up": {
+    "before": 37175,
+    "after_refilter": 37146,
+    "after_dedupe": 35995
+   },
+   "P10_s16_2lab": {
+    "before": 22058,
+    "after_refilter": 22027,
+    "after_dedupe": 21962
+   },
+   "P11_s24_2lab_sess": {
+    "before": 14416,
+    "after_refilter": 14381,
+    "after_dedupe": 14380
+   },
+   "P13_s20_4lab": {
+    "before": 8241,
+    "after_refilter": 8241,
+    "after_dedupe": 8240
+   },
+   "P15_s40_seqsess_dash": {
+    "before": 18052,
+    "after_refilter": 18005,
+    "after_dedupe": 17999
+   },
+   "P16_s14_pfx_up_2lab": {
+    "before": 26586,
+    "after_refilter": 26560,
+    "after_dedupe": 26486
+   }
+  }
+ },
+ "training_data": {
+  "split_file": "data/processed/split_assignments_syn2.parquet",
+  "split_file_sha256": "2527c064bb1af37d86005e72008214eb9b14e3c521e501acb95aa6b138f39189",
+  "assignment_sha256": "2ff733349fb44548e35ec069569b9b6dac5101a9b040a3220af0a414fd5b9c64",
+  "based_on_dc": {
+   "file": "data/processed/split_assignments_dc.parquet",
+   "sha256": "dee7c6fab5d206f56113c1034055848a3924fbaf1813e9a307c7916327cdf164",
+   "assignment_sha256": "e3bfa9afc41b2d5159a792abb2d6aee8f972ba559c46f29ea0eed9fa41e1be86"
+  },
+  "generator": {
+   "script": "sim/exfil_sim.py",
+   "version": "G-1.0",
+   "script_sha256": "9d1ae14a1430b8e56009a43f42d438d8ad6dce8917d2728c5291b3f07d5e21d7"
+  },
+  "synthetic_sample": {
+   "file": "data/generated/sample_g1.jsonl",
+   "sha256": "10042472283eba68f01df65cb058b45f9c1b6144fc1bb833337a309033604be7",
+   "seed": 1234,
+   "params": {
+    "sessions_per_profile": 200,
+    "payload_min": 16,
+    "payload_max": 4096,
+    "encodings": [
+     "base32",
+     "hex",
+     "base36"
+    ],
+    "zones": [
+     "exfil-lab.test",
+     "cdn-like.test"
+    ]
+   }
+  },
+  "cap": {
+   "total_cap": 108868,
+   "per_profile_cap": 9897,
+   "by_profile": {
+    "P02_s12_seq_sess": {
+     "available": 48932,
+     "kept": 9897
+    },
+    "P04_s24_sess": {
+     "available": 30385,
+     "kept": 9897
+    },
+    "P05_s32_plain": {
+     "available": 20058,
+     "kept": 9897
+    },
+    "P06_s48_seq": {
+     "available": 15551,
+     "kept": 9897
+    },
+    "P07_s63_full": {
+     "available": 11278,
+     "kept": 9897
+    },
+    "P08_s20_pfx_up": {
+     "available": 35995,
+     "kept": 9897
+    },
+    "P10_s16_2lab": {
+     "available": 21962,
+     "kept": 9897
+    },
+    "P11_s24_2lab_sess": {
+     "available": 14380,
+     "kept": 9897
+    },
+    "P13_s20_4lab": {
+     "available": 8240,
+     "kept": 8240
+    },
+    "P15_s40_seqsess_dash": {
+     "available": 17999,
+     "kept": 9897
+    },
+    "P16_s14_pfx_up_2lab": {
+     "available": 26486,
+     "kept": 9897
+    }
+   },
+   "kept_total": 107210,
+   "seed": 1234,
+   "rule": "total <= GraphTunnel train positives of the dc split, equal share per training profile"
+  },
+  "counts": {
+   "holdout_synthetic|synthetic_holdout|1": 159463,
+   "robustness|graphtunnel_robustness_benign|0": 125649,
+   "robustness|graphtunnel_robustness_tunnel|1": 23847,
+   "robustness_excluded_overlap|graphtunnel_robustness_benign|0": 19,
+   "synthetic_over_cap|synthetic|1": 144056,
+   "test|graphtunnel_benign|0": 1880,
+   "test|lab_benign|0": 1905,
+   "test_unknown|graphtunnel_test_unknown_tunnel|1": 228567,
+   "train|graphtunnel_benign|0": 8777,
+   "train|graphtunnel_tunnel|1": 108868,
+   "train|lab_benign|0": 8887,
+   "train|synthetic|1": 107210,
+   "val|graphtunnel_benign|0": 1881,
+   "val|graphtunnel_tunnel|1": 26680,
+   "val|lab_benign|0": 1903
+  }
+ },
+ "held_out_synthetic": {
+  "profiles": [
+   "P03_s16_seqdash",
+   "P09_s20_pfx_d",
+   "P12_s30_3lab",
+   "P14_s10_counter"
+  ],
+  "seed": 98765,
+  "file_sha256": "917c519fbcb914b681139bcd90bf2f2cd858560653cfde5982f2d140cd916412",
+  "status": "not stripped, never used in DM-4d"
+ },
+ "validation_dnspot_continuity": {
+  "at_t_med_oof": {
+   "recall": 1.0,
+   "fpr": 0.0010570824524312897,
+   "fpr_gt": 0.0,
+   "fpr_lab": 0.0021019442984760903,
+   "pr_auc": 0.9995129086205492
+  },
+  "at_t_med_val": {
+   "recall": 1.0,
+   "fpr": 0.009778012684989429,
+   "fpr_gt": 0.001594896331738437,
+   "fpr_lab": 0.01786652653704677
+  }
+ },
+ "explain": {
+  "type": "feature_importances (normalised)",
+  "sub_len": 0.2589195742546994,
+  "mean_label_len": 0.20986186924318337,
+  "max_label_len": 0.2050804747504482,
+  "unique_char_ratio": 0.07341398429082037,
+  "digit_ratio": 0.06936504815282377,
+  "longest_digit_run": 0.047207025745443935,
+  "sub_entropy": 0.04260260350705866,
+  "other_ratio": 0.023716732244294932,
+  "alpha_ratio": 0.022170728361432582,
+  "hex_ratio": 0.018875247914456602,
+  "longest_consonant_run": 0.011121113796202444,
+  "vowel_ratio": 0.005528868480264583,
+  "charset_b64url": 0.0044947146173908385,
+  "charset_base32": 0.003225723542090595,
+  "sub_num_labels": 0.002568357621113113,
+  "charset_hex": 0.0018479334782767417
+ },
+ "feature_importances_dc_model": {
+  "max_label_len": 0.2798685496980026,
+  "mean_label_len": 0.2765563085145239,
+  "sub_len": 0.17764939837915977,
+  "unique_char_ratio": 0.0888067675661117,
+  "alpha_ratio": 0.07948969756632507,
+  "sub_entropy": 0.04042940167398399,
+  "digit_ratio": 0.014327946174923566,
+  "longest_digit_run": 0.014063974079823106,
+  "hex_ratio": 0.012361938745612878,
+  "charset_base32": 0.007566091932048674,
+  "charset_b64url": 0.003609898012113038,
+  "other_ratio": 0.0019628607904598402,
+  "longest_consonant_run": 0.0012975819069375501,
+  "charset_hex": 0.0012363799427736267,
+  "sub_num_labels": 0.0007116920353407478,
+  "vowel_ratio": 6.151298185982763e-05
+ },
+ "warnings": [
+  "NOT frozen; no test set used. Held-out synthetic profiles and a new benign set are evaluated later, once.",
+  "t_high is unreachable under the DECISIONS rule (no OOF threshold reaches precision 0.95 at 1:100); max OOF precision at 1:100 = 0.807 at t = 0.9995 (recall 0.0237). No fallback chosen; humans decide."
+ ],
+ "test_split_used": false,
+ "frozen": null,
+ "library_versions": {
+  "python": "3.13.9",
+  "scikit-learn": "1.10.0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "joblib": "1.6.0",
+  "lightgbm": "4.7.0"
+ },
+ "source_sha256": {
+  "ml/train_syn2.py": "6dd88a4583d124bea9787ae71c570d3a22775c580998bb661347ee74bf620979",
+  "ml/train_syn.py": "3d9d76dd739a3323e379f2e2bdcfefc900142e76c8d02a4b67d752405d24ca61",
+  "ml/synthetic.py": "2b805cbd6bb9006e3956f981207b764e5fc8f16df658ab1cbab588bb57795a2d",
+  "ml/train.py": "7409acfa297f1a2e99e8fc5f6365f307e757859f7cddd2dbe893ab3e0fa60ffa",
+  "ml/split.py": "6b6a3ea0580140737e96ca747ac3638b5fe81131b48828752ff2b69e9489c632",
+  "ml/baselines.py": "847683dce24c357a889214ac6e718858417fb625dcf2df07a9a5ce7d3f2d2f33",
+  "eval/metrics.py": "6c3b851688ef2d429843686b710b384f2c6ed2eabdcafae0591ebd6f29ad6860",
+  "features/lexical.py": "acfb19ce630ee233538b594e4d507575e951c4956caddf37228cdcdd99078b62",
+  "features/build.py": "1f33c0edeef5cb2a92cb233b52d3e0f2542b3d307484996bfcc86d21630628a0",
+  "common/domain.py": "d9a4bbcb7adb1f37c47a58748abba88cbc513f51910901d2586fedf4806bc504",
+  "sim/exfil_sim.py": "9d1ae14a1430b8e56009a43f42d438d8ad6dce8917d2728c5291b3f07d5e21d7"
+ },
+ "inference_note": "deployed names keep their seq/session/counter labels; see the with-meta probe in the DM-4d report",
+ "model_sha256": "e9862823f357fd4fffec04e893d82c60703521d1026295adda8513afa421dac6",
+ "model_bytes": 3527696
+}

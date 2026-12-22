@@ -22,7 +22,7 @@ DNS เป็นโปรโตคอลที่เกือบทุกเค�
 
 **แนวทางของโครงงาน:**
 1. สร้าง **endpoint agent** บน Windows คอยจับเหตุการณ์ DNS ทุกครั้งพร้อมข้อมูลโปรเซส แล้วส่งไปยัง **server กลาง**
-2. เทรน **โมเดล Random Forest** จากชุดข้อมูลสาธารณะ (เช่น CIC-Bell-DNS-EXF-2021 `[กำหนด]`) โดยใช้เฉพาะ feature ที่คำนวณได้ทั้งจาก dataset และจากข้อมูลที่ agent เก็บได้
+2. เทรน **โมเดล Random Forest** จากชุดข้อมูลสาธารณะ (GraphTunnel / DNS-Tunnel-Datasets; เปลี่ยนจาก CIC-Bell-DNS-EXF-2021 เมื่อ 2026-12-07 `[แจ้งอาจารย์]`) โดยใช้เฉพาะ feature ที่คำนวณได้ทั้งจาก dataset และจากข้อมูลที่ agent เก็บได้
 3. server ใช้โมเดลทำนายว่า query น่าจะเป็นการแอบส่งข้อมูลหรือไม่ แล้วแสดงการแจ้งเตือน**พร้อมบอกว่ามาจากโปรเซสไหน** (เพื่อให้ผู้ดูแลตามต่อได้)
 4. ประเมินผลทั้งบน dataset และบน**ฉากทดสอบใน lab ที่มีกรณีหลอก** เพื่อดูว่าโมเดลที่เทรนจากข้อมูลเครือข่ายยังใช้ได้กับข้อมูลจาก endpoint จริงหรือไม่
 
@@ -43,7 +43,7 @@ DNS เป็นโปรโตคอลที่เกือบทุกเค�
 7. **(ล่าสุด)** dataset ไม่มีข้อมูลโปรเซส จึง**ดึงข้อมูลโปรเซสมาแสดงว่าแหล่งที่มาจากไหน** แต่ไม่ตรวจถึงขั้นโปรเซส
 
 **ที่ต้องถามอาจารย์ให้ชัด `[กำหนด]`**
-- ใช้ dataset ตัวไหน (แผนนี้สมมติ CIC-Bell-DNS-EXF-2021) และใช้ข้อมูลจาก lab เทรนเพิ่มได้หรือไม่ (แผนนี้เสนอ**ไม่**ใช้ lab เทรน เพื่อวัดการย้ายโมเดลได้ซื่อตรง ดูข้อ 7.5)
+- ใช้ dataset ตัวไหน (ทีมเลือก GraphTunnel / DNS-Tunnel-Datasets แทน CIC-Bell-DNS-EXF-2021 ที่เคยตกลงไว้ ต้องแจ้งอาจารย์) และใช้ข้อมูลจาก lab เทรนเพิ่มได้หรือไม่ (แผนนี้เสนอ**ไม่**ใช้ lab เทรน เพื่อวัดการย้ายโมเดลได้ซื่อตรง ดูข้อ 7.5)
 - ยังต้องมี **allowlist โดเมนน่าเชื่อถือ** (ข้อ 3 ด้านบน) หรือไม่ แผนนี้ใช้เป็นตัวกรองหลังโมเดล (post-filter) และทดลองแบบมี/ไม่มี
 - ต้องมีตัวเทียบ (baseline) อะไรบ้าง แผนนี้เสนอ: กฎ entropy+ความยาว, Logistic Regression, XGBoost/LightGBM
 - ผลงานต้องมีหน้าจอแสดงผลด้วยหรือไม่ หรือ API + CLI ก็พอ
@@ -257,7 +257,7 @@ DNS เป็นโปรโตคอลที่เกือบทุกเค�
 ## 9. ข้อมูล: dataset สาธารณะ และฉากทดสอบใน lab
 
 ### 9.1 Dataset สำหรับเทรน `[กำหนด]`
-- ตัวเลือกหลัก: **CIC-Bell-DNS-EXF-2021** `[ตรวจสอบ: โครงสร้างไฟล์, ป้ายกำกับ, มีเวลาต่อ query หรือไม่, เงื่อนไขการใช้งาน]`
+- ตัวเลือกหลัก: **GraphTunnel / DNS-Tunnel-Datasets** (PCAP, `data/raw/DNS-Tunnel-Datasets-main/`) `[ตรวจสอบ: การสกัด qname จาก PCAP, ป้ายกำกับตามโฟลเดอร์, มีเวลาต่อ query หรือไม่, เงื่อนไขการใช้งาน (ไม่มีไฟล์ LICENSE ขอแค่อ้างอิง)]` — เปลี่ยนจาก CIC-Bell-DNS-EXF-2021 เมื่อ 2026-12-07; CIC-Bell กลายเป็นตัวเลือกชุดเทียบสำหรับ X9
 - **ขั้นแรกต้องเปิดดูไฟล์จริง** (รายการไฟล์, รูปแบบ, คอลัมน์, ตัวอย่างแถว) ก่อนตัดสินใจเรื่อง feature (prompt ขั้น 5)
 - ถ้า dataset ให้มาแค่ feature ที่คำนวณไว้แล้ว (ไม่มี qname ดิบ) ต้องตรวจว่า feature เหล่านั้นคำนวณจากฝั่ง agent ได้เหมือนกันจริงหรือไม่ ถ้าไม่ได้ต้องใช้ข้อมูลดิบ (เช่น PCAP) มาสกัดเอง
 - บันทึกจำนวนตัวอย่างแต่ละคลาส (ข้อมูลไม่สมดุลมีผลต่อการเลือกตัวชี้วัด)
@@ -420,7 +420,8 @@ DNS เป็นโปรโตคอลที่เกือบทุกเค�
 ## 17. แหล่งอ้างอิงที่ต้องตรวจก่อนอ้างอิง `[ตรวจสอบ]`
 
 - เอกสาร Sysmon ของ Microsoft Sysinternals (Event ID 22 DNSEvent และฟิลด์) บน learn.microsoft.com
-- CIC-Bell-DNS-EXF-2021: unb.ca/cic/datasets/dns-exf-2021.html และบทความที่เผยแพร่ชุดข้อมูลนี้
+- GraphTunnel: "GraphTunnel: Robust DNS Tunnel Detection Based on DNS Recursive Resolution Graph" (IEEE, document 10636232) และ github.com/ggyggy666/DNS-Tunnel-Datasets (README ขอให้อ้างอิงทั้ง dataset และบทความ)
+- CIC-Bell-DNS-EXF-2021: unb.ca/cic/datasets/dns-exf-2021.html และบทความที่เผยแพร่ชุดข้อมูลนี้ (ใช้ถ้าทำ X9)
 - บทความ IEEE Access 2024 ที่ใช้ชุด CIC-Bell-DNS-EXF-2021 กับ SIEM
 - Breiman, "Random Forests", Machine Learning, 2001
 - เอกสาร scikit-learn: `RandomForestClassifier`, `GroupKFold`/`StratifiedGroupKFold`, model persistence
@@ -464,7 +465,7 @@ You are helping two university students build a research prototype for a graduat
 
 ## What this project is
 - A Windows endpoint AGENT (Python) that captures DNS query events together with the originating process (via Sysmon Event ID 22 or a verified fallback), normalizes them to a versioned JSON schema, spools them locally, and sends them in batches to a central SERVER.
-- An OFFLINE ML PIPELINE that loads a public labeled DNS exfiltration dataset (default: CIC-Bell-DNS-EXF-2021, structure to be inspected first), extracts features with a SHARED feature module, splits data by group (registered domain) to avoid leakage, trains a RANDOM FOREST classifier (scikit-learn) plus baselines, and saves a versioned model file with a model card.
+- An OFFLINE ML PIPELINE that loads a public labeled DNS tunnel dataset (GraphTunnel / DNS-Tunnel-Datasets, PCAP files under data/raw/DNS-Tunnel-Datasets-main/, structure to be inspected first), extracts features with a SHARED feature module, splits data by group (registered domain) to avoid leakage, trains a RANDOM FOREST classifier (scikit-learn) plus baselines, and saves a versioned model file with a model card.
 - A SERVER (Python, FastAPI + SQLite) that ingests events, computes features with the SAME shared feature module, predicts with the frozen Random Forest, applies an offline domain allowlist as a post-filter, stores alerts with explanations AND the originating process info, and exposes a simple view (API + HTML table or CLI).
 - An offline REPLAY/EVALUATION harness that feeds recorded lab events and ground-truth sessions through the SAME detection code and computes metrics.
 - "Agent" here means an endpoint/monitoring agent, NOT an AI agent.
@@ -532,20 +533,33 @@ You are helping two university students build a research prototype for a graduat
 ```text
 # DECISIONS MADE BY THE STUDENTS (fill in; if blank, ask us)
 - Main model: Random Forest (scikit-learn)  [decided]
-- Gradient-boosting baseline: [xgboost | lightgbm]
-- Training dataset and local path: [CIC-Bell-DNS-EXF-2021 at <path> | other]
-- Raw qnames available in the dataset: [yes | no: extract from PCAP | unknown: inspect first]
-- Classification unit: [M1 per query only | M1 + M2 per window]
-- Grouping key for splits: [registered domain | capture file/session | other]
-- Split ratios: [e.g. 70/15/15 by group]
-- Threshold selection rule: [e.g. t_med at FPR <= 1% on validation; t_high at precision >= 0.95]
-- Use lab data for training: [no (default) | yes, describe]
+- Gradient-boosting baseline: lightgbm  [decided 2026-12-14]
+- Training dataset and local path: GraphTunnel / DNS-Tunnel-Datasets at data/raw/DNS-Tunnel-Datasets-main/  [decided 2026-12-07, replaces CIC-Bell-DNS-EXF-2021]
+- Raw qnames available in the dataset: no: extract from PCAP with a stdlib struct parser in ml/ (no new dependency)  [decided 2026-12-07, DM-1]
+- Classification unit: M1 per query only (M2 would mostly encode the collection setup; at most a caveated experiment or on lab data)  [decided 2026-12-07, DM-1]
+- Grouping key for splits: positives by tool family (dnscat2, dnspot, iodine, DNS-shell, tuns; leave-one-family-out CV); negatives by registered domain. All tunnel traffic uses one domain (ggy666.tk)  [decided 2026-12-07, DM-1]
+- Dataset folder roles: train/val = tunnel/ minus tunnel/dns2tcp-key/ (duplicate of unkownTunnel/dns2tcp-key.pcap) + normal/; test (once) = normal test groups + unkownTunnel/; robustness only after freezing = crossEndPoint/, wildcard/. Queries (QR=0) only; drop in-tunnel queries not under ggy666.tk; drop empty-sub rows; accept the small benign set (~71k, mostly www.) and check the www artifact in DM-4  [decided 2026-12-07, DM-1]
+- Dataset license: no redistribution of raw data; cite the dataset and the GraphTunnel paper (IEEE 10636232)  [decided 2026-12-07]
+- Split ratios: 70/15/15 by registered-domain group for normal  [decided 2026-12-07, DM-1]
+- www artifact rule: drop benign rows whose sub is exactly 'www'; strip the trailing '.www' label from tunnel subs before computing features (all GraphTunnel tunnel subs end in '.www', a capture-setup artifact the model learned as a shortcut, DM-4). Applies to training/validation/test/robustness the same way; inference is unchanged  [decided 2026-12-20]
+- Positive label = data-carrying tunnel queries only: after the www rule, drop positive rows whose sub is 10 characters or shorter (tunnel control/polling such as tuns r1/r2/creset and iodine short polls; they carry no exfiltrated data and look like short benign names). Applied identically to every positive set (train/val/test_unknown/robustness). Benign rows are not filtered. Inference is unchanged; short control queries are a documented per-query limit, left to window (M2) behaviour  [decided 2026-12-21]
+- Model-selection metric: recall at FPR <= 1% on leave-one-family-out grouped CV on train (PR-AUC reported as secondary)  [decided 2026-12-21]
+- Threshold selection rule: t_med = lowest threshold with FPR <= 1% on validation  [decided 2026-12-14]; t_high = lowest threshold whose precision >= 0.95 at an assumed attack prevalence of 1:100, computed from the pooled out-of-fold grouped-CV scores on train (precision = TPR*pi / (TPR*pi + FPR*(1-pi)), pi = 1/101)  [revised 2026-12-21: the old validation precision rule gave t_high < t_med because validation is 72% positive]
+- Model for DM-5: Random Forest models/rf_fs1.0_20261221_dc (RF and B-GBM tie on grouped CV; RF is the planned main model and easier to explain)  [decided 2026-12-21]
+- Accepted known limitations before DM-5: (1) a held-out DNS-shell family is not detected at FPR 1% (recall 0; its pattern differs from the other training families); (2) lab-benign FPR at t_med on validation is 1.84% (GraphTunnel benign 0.11%). No extra dataset for now; revisit after DM-5 test_unknown results  [decided 2026-12-21]
+- After DM-5 (tcp-over-dns recall 0.209, ozymandns 0.019 at t_med; wildcard benign FPR 50.4%): add more varied positives from our own lab generator (sim/exfil_sim.py, dummy seeded data, .test zones only), not from another public dataset. test_unknown is now spent: after any retrain its numbers are no longer an unbiased estimate and must be reported as such; a new untouched evaluation set is required  [decided 2026-12-21]
+- Retrain with synthetic positives (DM-4c): positives = GraphTunnel train families (www rule + data-carrying filter) + sim/exfil_sim.py offline names. Synthetic groups = profile_id; selection by leave-one-group-out recall at FPR<=1% over tool families AND profiles. Held out, never used for training/selection/thresholds: profiles P03_s16_seqdash, P09_s20_pfx_d, P12_s30_3lab, P14_s10_counter, regenerated with a fresh seed (98765). They are evaluated ONCE later together with a NEW benign set (a fresh lab collection, incl. non-browser apps), because the DM-5 benign test split is spent. Synthetic rows are capped/weighted so they do not swamp the GraphTunnel families  [decided 2026-12-21]
+- After DM-4c (model rf_fs1.0_20261221_syn NOT adopted: iodine LOGO recall 0, generator-layout artifact, t_high unreachable; frozen dc model stays the main model): retrain DM-4d with the generator meta labels (seq/session/counter) stripped from synthetic training names, synthetic rows weighted lower, and RF vs LR vs GBM compared on the same LOGO metric. Held-out profiles, spent sets and the no-freeze rule unchanged [decided 2026-12-21].
+- After DM-4d: stop training with synthetic data for now; no DM-4c/DM-4d model is adopted (iodine recall about 0 in all of them, cause unknown). The frozen models/rf_fs1.0_20261221_dc stays the main model, thresholds unchanged. Its limitations (DNS-shell-like unseen tools, short/medium-label tools, wildcard benign) are accepted and recorded in docs/known_limitations.md for the thesis. Held-out profiles P03/P09/P12/P14 (seed 98765) stay unused  [decided 2026-12-22]
+- M2 window detection (docs/M2_design.md): a fixed rule on volume V and flagged-name count F over 600 s and 3600 s windows, no trained window model; M1 unchanged. MEDIUM only until the lab evaluation; false-alert budget 1 per 8 h on benign-dev; A4 rate classes 2 / 0.2 / 0.02 / 0.002 queries/s. v_min and f_min are set by the calibration rule in that file. Refines the DM-1 unit decision above  [decided 2026-12-22]
+- Use lab data for training: yes, BENIGN ONLY  [decided 2026-12-07]. Reason: GraphTunnel normal/ is ~93% bare domains and its subs are mostly 'www'; two public CIC-Bell sources were checked and rejected (one CSV all labelled 'spam' with ~4.5k usable subs; the EXF-2021 PCAPs have snaplen 96, so long names are truncated). Collection: the Windows lab VM with Sysmon Event ID 22 (DnsQuery exclude list empty = log everything), in NAT mode with NO attack or simulator running, normal use (browser, video, Office/Teams, Windows Update, dev tools), each session's start/end recorded; dedicated VM and accounts only, no personal accounts. Export Event ID 22 as XML to data/raw/lab_benign/ (gitignored, never committed). Leakage rules: lab benign collection sessions are separate from the lab evaluation scenarios B1-B7 (different days, recorded in sessions.yaml as split=train); groups by registered domain shared with the GraphTunnel benign groups; report metrics per source and run a source-classifier check in DM-4.
 - Where training runs: [host machine | Kali VM]; scikit-learn version: [x.y.z]
 - Explanation per alert: [top-5 feature values | + SHAP (adds dependency)]
 - Event source on Windows: [Sysmon Event ID 22 | Windows DNS-Client event log/ETW fallback | undecided: verify first]
 - Event-log reading method in the agent: [pywin32 | wevtutil subprocess | other]
-- Server framework: [FastAPI | Flask]
-- Storage: [SQLite]
+- Server framework: FastAPI  [decided 2026-12-22]
+- Storage: SQLite, as already specified in docs/04_server.md (used by the P0 skeleton)
+- P0 done offline 2026-12-22: contract/schemas, fixtures, common/schema.py, and a walking skeleton (server/, detection/, tests/e2e/) with a toy model. CR-003 approved; CR-004 proposed. The skeleton is not ready for the lab: see the list at the top of server/app.py
 - DNS servers on Kali: [Python dnslib custom | BIND/unbound/dnsmasq | other]
 - Allowlist source: [static file | popularity list downloaded in advance (name it) | both] ; shared-hosting handling: [yes/no/describe]
 - Window sizes to evaluate: [30, 60, 300]

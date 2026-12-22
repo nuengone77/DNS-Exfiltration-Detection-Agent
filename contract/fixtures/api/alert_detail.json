@@ -1,0 +1,75 @@
+{
+ "alert": {
+  "kind": "query",
+  "alert_id": "a-000001",
+  "created_utc": "2026-12-07T10:15:31.400Z",
+  "severity": "HIGH",
+  "status": "new",
+  "agent_id": "win-vm-01",
+  "event_id": "3f2b9c1e-0000-4000-8000-000000000101",
+  "qname": "mfrggzdfmztwq2lk.exfil-lab.test",
+  "registered_domain": "exfil-lab.test",
+  "p_exfil": 0.97,
+  "allowlisted": false,
+  "top_features": [
+   {
+    "name": "sub_entropy",
+    "value": 3.5
+   },
+   {
+    "name": "sub_len",
+    "value": 16
+   }
+  ],
+  "window": null,
+  "scoring": {
+   "scorer": "rf",
+   "model_id": "rf_fs1.0_19700101_fixture",
+   "model_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "feature_spec_version": "1.0",
+   "detection_config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "engine_version": "0.1.0"
+  },
+  "source_process": {
+   "pid": 4512,
+   "guid": "{00000000-0000-0000-0000-000000000002}",
+   "name": "helper.exe",
+   "image_path": "C:\\Users\\Public\\Documents\\helper.exe",
+   "tags": [
+    "user_writable_path"
+   ]
+  },
+  "triage": {
+   "by": null,
+   "at": null,
+   "note": null
+  }
+ },
+ "event": {
+  "schema_version": "2.0",
+  "event_id": "3f2b9c1e-0000-4000-8000-000000000101",
+  "agent_id": "win-vm-01",
+  "seq": 101,
+  "ts_utc": "2026-12-07T10:15:30.123Z",
+  "source": "sysmon_eid22",
+  "dns": {
+   "qname": "mfrggzdfmztwq2lk.exfil-lab.test",
+   "qtype": null,
+   "status": "0"
+  },
+  "process": {
+   "pid": 4512,
+   "guid": "{00000000-0000-0000-0000-000000000002}",
+   "image_path": "C:\\Users\\Public\\Documents\\helper.exe",
+   "name": "helper.exe",
+   "sha256": null
+  },
+  "pf": {
+   "decision": "pass",
+   "rule": null
+  }
+ },
+ "related_alert_ids": [
+  "a-000004"
+ ]
+}

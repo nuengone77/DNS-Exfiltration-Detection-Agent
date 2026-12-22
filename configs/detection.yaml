@@ -1,0 +1,18 @@
+# Detection settings (contract section 9). DRAFT: review and commit by a human.
+# The server refuses to start detection if any value differs from the model's manifest.
+model_dir: models/rf_fs1.0_20261221_dc
+model_id: rf_fs1.0_20261221_dc
+model_sha256: 564ad4d734dd8426bc9ed06c47ef776210d98b45c48a9989db2b5beb1320184f
+t_med: 0.0588745541194601
+t_high: 0.630574300115123
+allowlist_path: null  # no allowlist chosen yet
+
+# M2 window rule (docs/M2_design.md). NOT connected to the server yet, NOT calibrated.
+windows_s: [600, 3600]
+v_min: 800
+f_min: 10
+m2_high_enabled: false
+max_names_per_window: 5000
+max_names_per_agent: 200000
+
+incident_gap_s: 120

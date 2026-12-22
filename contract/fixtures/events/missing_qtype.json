@@ -1,0 +1,26 @@
+{
+ "expect": "schema_invalid",
+ "event": {
+  "schema_version": "2.0",
+  "event_id": "3f2b9c1e-0000-4000-8000-000000000003",
+  "agent_id": "win-vm-01",
+  "seq": 3,
+  "ts_utc": "2026-12-07T10:15:30.123Z",
+  "source": "sysmon_eid22",
+  "dns": {
+   "qname": "storage.example.com",
+   "status": "0"
+  },
+  "process": {
+   "pid": 9380,
+   "guid": "{00000000-0000-0000-0000-000000000001}",
+   "image_path": "C:\\Program Files\\Example\\browser.exe",
+   "name": "browser.exe",
+   "sha256": null
+  },
+  "pf": {
+   "decision": "pass",
+   "rule": null
+  }
+ }
+}
