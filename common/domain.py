@@ -15,7 +15,8 @@ Edge case not covered by the contract text: a name that is itself a public suffi
 (e.g. "com", "co.uk") or a single label has no registrable part. Such names get
 registered_domain = the name itself and sub = "" (so they are never candidates).
 
-Non-ASCII bytes are NOT handled here yet: see docs/contract_change_requests/CR-001.
+These functions expect one character per byte of the name on the wire, as in the training data. A name from an
+agent event is text: pass it through wire_name first (CR-001). A name read from a PCAP has that form already.
 """
 
 from __future__ import annotations
@@ -87,6 +88,15 @@ def _load_rules(path: str = str(PSL_PATH), expected_sha256: str = PSL_SHA256) ->
     if not exact:
         raise RuntimeError("No ICANN rules found in the Public Suffix List snapshot")
     return _Rules(frozenset(exact), frozenset(wildcard), frozenset(exception))
+
+
+def wire_name(text: str) -> str:
+    """A name from an agent event in the form the model was trained on: one character per byte sent (CR-001).
+
+    Windows sends the UTF-8 bytes of a name, and Sysmon records its text. ASCII names stay as they are. Do not
+    apply it twice. The server refuses events with lone surrogates; surrogatepass is for other callers.
+    """
+    return text.encode("utf-8", "surrogatepass").decode("latin-1")
 
 
 def normalize_qname(name: str) -> str:

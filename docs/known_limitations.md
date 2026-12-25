@@ -58,6 +58,27 @@ DM-5 robustness set `wildcard`: 125,649 benign names from 201 registered domains
 - Aggregation over time per registered domain (M2) is **not** expected to fix this. In an information-only check, about 88%
   of the wildcard windows also passed the proposed M2 rules (docs/M2_design.md, section 4).
 
+## L4. The agent does not see programs that send DNS themselves (event source, not the model)
+
+Sysmon Event ID 22 reports lookups made through the Windows DNS client. A program that builds its own DNS packets
+bypasses it. Seen in the lab on 2026-12-22, one run (Windows 11 VM, lab DNS server on Kali):
+
+| Lookup | Sysmon Event ID 22 | Queries at the DNS server |
+|---|---|---|
+| `nslookup` | **0** | 2 (A, AAAA) |
+| `Resolve-DnsName` | 1 | 2 (A, AAAA) |
+| `ping`, first time | 1 | 1 (A) |
+| `ping`, same name 4 s later | 1 | 0 (answered from the cache) |
+
+- A tunnelling tool with its own DNS code would therefore be invisible to this system, however good the model is. Which
+  of the tools in the training data do that was not tested here.
+- The lab experiments must send through the Windows DNS client. Their results hold only for such programs.
+- The opposite also happens: Sysmon reported names with a space or a control character that never reached the DNS server
+  (2026-12-23).
+- Event counts and query counts differ in both directions, so event loss (X6) must be counted by distinct name, with
+  names that are never repeated.
+- Seeing the rest needs a second source, such as the DNS server's own log or a capture on the network. Not in scope.
+
 ## Consequence for alerts
 
 - Precision at an assumed 1 attack query per 100 benign, at t_med: 0.51. At 1 per 10,000: 0.01. These are computed from
@@ -87,3 +108,42 @@ Names from `sim/exfil_sim.py` were added to training to address L1 and L2. None 
   Edge browser traffic.
 - `test_unknown`, `wildcard` and the DM-5 benign test split are spent. Any later model needs new evaluation data. The
   held-out generator profiles P03, P09, P12 and P14 (seed 98765) are still unused.
+
+## L5. Ordinary names with non-ASCII characters are flagged
+
+Found 2026-12-23 while building CR-001. In the training data, only the iodine tunnel has bytes outside ASCII; the lab benign
+data has none. So the model treats such characters as a sign of tunnelling. Of six made-up ordinary names, all scored above
+the MEDIUM threshold (0.059), before and after CR-001:
+
+| Name | Score on the text (before) | Score on the bytes (after) |
+|---|---|---|
+| ภาษาไทย.exfil-lab.test | 0.137 | 0.170 |
+| café.exfil-lab.test | 0.077 | 0.145 |
+| 日本語.example.com | 0.135 | 0.137 |
+| ห้องประชุม-ชั้น2.exfil-lab.test | 0.151 | **0.674 (HIGH)** |
+| "my printer".example.com | 0.075 | 0.075 |
+| ünïcode-Straße.example.com | 0.103 | 0.213 |
+
+CR-001 makes live scores match the training data; it
+does not make them better for such names. They should be rare: browsers send international domain names as ASCII
+(`xn--...`). They can come from device or share names on a local network. This was not measured on real traffic.
+
+## L6. A Windows background lookup (TPM key check) is flagged MEDIUM
+
+Seen on 2026-12-23 on the lab Windows VM, with no attack traffic: the first four alerts of the running system, all MEDIUM,
+from `taskhostw.exe` (picture E29). They are two names, each asked at two different times:
+
+| Name | Score |
+|---|---|
+| vmw-keyid-8512d5f2...-v2.microsoftaik.azure.net | 0.52 |
+| vmw-keyid-e886de54...-v2.microsoftaik.azure.net | 0.50 |
+
+- The picture shows shortened names. The full names were matched to the same VM's recorded events of 2026-12-07 and
+  2026-12-08: same beginning, same program, and the frozen model gives them the same scores.
+- Judged from the name and the program, Windows is asking Microsoft's service for a certificate for the VM's TPM. The name
+  carries a 40-character hexadecimal key identifier, so it looks like encoded data. The highest-ranked features are label length and name length.
+- These names were in the recorded lab events (16 of them) but **not in the training data**: they were asked outside the
+  recorded browsing sessions, and only the sessions were used. The lab benign training data therefore lacks at least
+  this kind of Windows background lookup.
+- Thresholds and model were not changed because of this. An allowlist for all of `azure.net` would be unsafe, because
+  anyone can rent a name under it.

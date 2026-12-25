@@ -1,0 +1,2 @@
+# Windows agent (python -m agent). Python's standard library does the rest.
+PyYAML==6.0.5

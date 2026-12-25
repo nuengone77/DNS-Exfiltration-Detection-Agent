@@ -52,7 +52,10 @@ results/*
 *.onnx
 !models/rf_fs1.0_20261221_dc/model.joblib
 
-# Secrets
+# Secrets and the real server settings (configs/server.example.yaml is the template)
+secrets/
+configs/server.yaml
+configs/agent.yaml
 .env
 .env.*
 *.key

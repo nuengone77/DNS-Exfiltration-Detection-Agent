@@ -1,4 +1,20 @@
-<!-- AG-1 report from dns-endpoint-agent, verified by the coordinator on 2026-12-07 (repo untouched; field list and QueryName/UtcTime values re-read from the sample). Mapping not yet confirmed by the students. -->
+<!-- AG-1 report from dns-endpoint-agent, verified by the coordinator on 2026-12-07 (repo untouched; field list and QueryName/UtcTime values re-read from the sample). Mapping CONFIRMED by the students on 2026-12-23. -->
+
+> **Added by the coordinator, 2026-12-23**, from 164,737 real events of the lab VM (benign_20261214_1809.xml). It settles
+> several points marked UNVERIFIED below.
+> - Every event has the same 9 Data fields and event version 5. There is no query type.
+> - QueryStatus: 0 (158,876), 1460 timeout (4,888), 9501 no records of that type (756), 9003 name does not exist (158),
+>   and a few others.
+> - `<unknown process>`: 16 events. The GUID is then all zeros, while the PID and sometimes the user are set. The agent
+>   sends `process: null`, as the contract says.
+> - Names: 675 end in a dot, 39 contain upper case, 4,293 have no dot at all, none has a character outside `A-Za-z0-9._-`.
+>   Longest: 110 characters. Paths below `C:\Users\` always carried the account name of the User field.
+> - TimeCreated is later than UtcTime by 1.4 s (median), 2.9 s (99%) and 9,730 s at most. The cause of the largest was not
+>   looked into. Busiest second: 89 events.
+> - Unusual names, one run of `python -m lab.check_agent --odd` on the VM, 2026-12-23, asked with Resolve-DnsName: Thai
+>   text and accents arrive as the characters themselves; upper case, a final dot, a space and an underscore stay; the
+>   control character U+0001 arrived as `_`. Not checked: what these names looked like on the wire, and names whose raw
+>   bytes are not valid text.
 
 # AG-1 report: Sysmon Event ID 22 field inventory and mapping to the contract
 

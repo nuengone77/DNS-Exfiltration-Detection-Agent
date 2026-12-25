@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>เฝ้าระวัง DNS</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>เฝ้าระวัง DNS</h1>
+    <nav id="pages" aria-label="หน้า" hidden>
+      <a href="#/overview" data-view="overview">ภาพรวม</a>
+      <a href="#/alerts" data-view="list">แจ้งเตือน</a>
+      <a href="#/agents" data-view="agents">agent</a>
+      <a href="#/model" data-view="model">โมเดล</a>
+    </nav>
+    <button id="logout" type="button" hidden>ออกจากระบบ</button>
+  </header>
+
+  <noscript><p class="notice bad">หน้านี้ต้องใช้ JavaScript เปิดใช้ในเบราว์เซอร์แล้วโหลดใหม่</p></noscript>
+  <p id="loading" class="notice" role="status">กำลังโหลด…</p>
+  <div id="problem" class="notice bad" role="alert" hidden>
+    <span id="problem-text"></span>
+    <button id="retry" type="button">ลองใหม่</button>
+  </div>
+  <div id="scoring" class="notice bad" role="status" hidden>
+    โมเดลให้คะแนนไม่ได้ในขณะนี้ server ยังเก็บข้อมูลอยู่ แต่แจ้งเตือนอาจยังไม่ครบ
+  </div>
+  <div id="fresh" class="bar" hidden>
+    <span id="updated"></span>
+    <button id="refresh" type="button">โหลดใหม่</button>
+  </div>
+
+  <main id="login" hidden>
+    <form id="login-form">
+      <h2>เข้าสู่ระบบ</h2>
+      <p id="login-why" role="status"></p>
+      <label for="username">ชื่อผู้ใช้</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="password">รหัสผ่าน</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <p id="login-problem" role="alert"></p>
+      <button id="login-button" class="primary" type="submit">เข้าสู่ระบบ</button>
+    </form>
+  </main>
+
+  <main id="overview" hidden>
+    <div class="bar">
+      <h2 tabindex="-1">ภาพรวม</h2>
+      <label for="overview-range">ช่วงเวลา</label>
+      <select id="overview-range">
+        <option value="1h">1 ชั่วโมงล่าสุด</option>
+        <option value="24h">24 ชั่วโมงล่าสุด</option>
+        <option value="7d">7 วันล่าสุด</option>
+        <option value="30d">30 วันล่าสุด</option>
+      </select>
+    </div>
+    <dl id="tiles" class="counts" aria-label="จำนวนในช่วงเวลาที่เลือก"></dl>
+    <section class="box">
+      <h3>แจ้งเตือนตามเวลา (UTC)</h3>
+      <p id="chart-empty" hidden>ไม่มีแจ้งเตือนในช่วงเวลานี้</p>
+      <div id="chart-box">
+        <ul id="chart-legend" class="ids"></ul>
+        <div class="chart">
+          <svg id="chart" tabindex="0" role="img" aria-label="กราฟจำนวนแจ้งเตือนตามเวลา ใช้ปุ่มลูกศรซ้ายขวาเพื่ออ่านทีละช่วง หรือเปิดตารางด้านล่าง"></svg>
+          <div id="chart-tip" role="status" hidden></div>
+        </div>
+        <details>
+          <summary>ดูเป็นตาราง</summary>
+          <div class="scroll" tabindex="0" role="region" aria-label="ตารางจำนวนแจ้งเตือนตามเวลา">
+            <table>
+              <thead><tr><th>ช่วงเวลา (UTC)</th><th class="number">สูง</th><th class="number">ปานกลาง</th><th class="number">ข้อมูล</th></tr></thead>
+              <tbody id="chart-rows"></tbody>
+            </table>
+          </div>
+          <p class="quiet">แสดงเฉพาะช่วงที่มีแจ้งเตือน</p>
+        </details>
+      </div>
+    </section>
+    <section class="box">
+      <h3>โมเดลที่ใช้ตัดสิน</h3>
+      <div id="model-card"></div>
+      <p><a href="#/model">ดูผลทดสอบและข้อจำกัดของโมเดล</a></p>
+    </section>
+  </main>
+
+  <main id="agents" hidden>
+    <h2 tabindex="-1">agent</h2>
+    <p id="agents-count" class="quiet"></p>
+    <p id="agents-empty" class="notice" hidden>ยังไม่มี agent ลงทะเบียนใน server</p>
+    <div id="agents-table" class="scroll" tabindex="0" role="region" aria-label="ตาราง agent">
+      <table>
+        <thead>
+          <tr><th>agent</th><th>สถานะ</th><th>ติดต่อล่าสุด (UTC)</th><th>โหมดการส่ง</th><th class="number">คิวที่รอส่ง</th><th class="number">ถูกทิ้ง</th><th class="number">ขาดหาย</th><th class="number">ถูกกรองออก</th><th>เวอร์ชัน</th></tr>
+        </thead>
+        <tbody id="agent-rows"></tbody>
+      </table>
+    </div>
+    <section class="box spaced">
+      <h3>อ่านค่าอย่างไร</h3>
+      <dl class="facts">
+        <div><dt>เงียบ</dt><dd>ไม่ได้รับสัญญาณเกินเวลาที่ server กำหนด เครื่องอาจปิดอยู่ เน็ตขาด หรือ agent ถูกหยุด</dd></div>
+        <div><dt>คิวที่รอส่ง</dt><dd>ข้อมูลในเครื่องที่ยังส่งไม่ถึง server</dd></div>
+        <div><dt>ถูกทิ้ง</dt><dd>event ที่ agent ทิ้ง เช่น เพราะคิวเต็ม ข้อมูลส่วนนี้ไม่ได้ถูกตรวจ</dd></div>
+        <div><dt>ขาดหาย</dt><dd>event ที่ควรมีแต่ระบบไม่เคยได้รับ จึงไม่ได้ถูกตรวจ</dd></div>
+        <div><dt>ถูกกรองออก</dt><dd>ชื่อที่ agent ตัดออกก่อนส่งตามกฎ PF1–PF3 เช่น ชื่อที่ไม่มีส่วนหน้าโดเมน หรือสั้นมาก</dd></div>
+      </dl>
+      <p class="quiet spaced">ตัวเลขของ agent เป็นค่าที่เครื่องนั้นรายงานเอง และเป็นค่าจากการติดต่อครั้งล่าสุด</p>
+    </section>
+  </main>
+
+  <main id="model" hidden>
+    <h2 tabindex="-1">โมเดล</h2>
+    <section class="box spaced"><div id="model-facts"></div></section>
+    <section class="box">
+      <h3>เกณฑ์ตัดสิน</h3>
+      <p>โมเดลให้คะแนนแต่ละชื่อตั้งแต่ 0 ถึง 1 ยิ่งสูงยิ่งคล้ายชื่อที่ใช้ส่งข้อมูลออก</p>
+      <ul>
+        <li>คะแนนตั้งแต่ <strong id="t-med"></strong> ขึ้นไป แจ้งระดับ ◆ ปานกลาง</li>
+        <li>คะแนนตั้งแต่ <strong id="t-high"></strong> ขึ้นไป แจ้งระดับ ▲ สูง</li>
+      </ul>
+    </section>
+    <section class="box">
+      <h3>ผลบนชุดตรวจสอบ (validation)</h3>
+      <p>วัดจากข้อมูลที่กันไว้ไม่ใช้เทรน ไม่ใช่เครือข่ายจริง ต้องอ่านคู่กับข้อจำกัดด้านล่าง</p>
+      <div id="validation-table" class="scroll" tabindex="0" role="region" aria-label="ผลบนชุดตรวจสอบ">
+        <table>
+          <thead><tr><th>ค่าที่วัด (0–1)</th><th class="number">เกณฑ์ปานกลาง</th><th class="number">เกณฑ์สูง</th></tr></thead>
+          <tbody id="validation-rows"></tbody>
+        </table>
+      </div>
+      <div id="validation-other" class="spaced"></div>
+    </section>
+    <section class="box">
+      <h3>ข้อจำกัดที่ทราบ</h3>
+      <p class="quiet">ข้อความจากเอกสารของโมเดล เป็นภาษาอังกฤษ</p>
+      <ul id="limitations" lang="en"></ul>
+    </section>
+    <section class="box">
+      <h3>ข้อมูลที่ใช้เทรน</h3>
+      <ul id="training-data" lang="en"></ul>
+    </section>
+  </main>
+
+  <main id="list" hidden>
+    <h2 tabindex="-1">แจ้งเตือน</h2>
+    <form id="filters" class="filters" aria-label="ตัวกรอง">
+      <div>
+        <label for="filter-range">ช่วงเวลา</label>
+        <select id="filter-range">
+          <option value="1h">1 ชั่วโมงล่าสุด</option>
+          <option value="24h">24 ชั่วโมงล่าสุด</option>
+          <option value="7d">7 วันล่าสุด</option>
+          <option value="30d">30 วันล่าสุด</option>
+          <option value="all">ทั้งหมด</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-severity">ระดับ</label>
+        <select id="filter-severity">
+          <option value="">ทั้งหมด</option>
+          <option value="HIGH">▲ สูง</option>
+          <option value="MEDIUM">◆ ปานกลาง</option>
+          <option value="INFO">● ข้อมูล</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-status">สถานะ</label>
+        <select id="filter-status">
+          <option value="">ทั้งหมด</option>
+          <option value="new">ใหม่</option>
+          <option value="ack">รับทราบ</option>
+          <option value="true_positive">ภัยจริง</option>
+          <option value="false_positive">แจ้งผิด</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-agent_id">agent</label>
+        <select id="filter-agent_id"></select>
+      </div>
+      <div class="wide">
+        <label for="filter-registered_domain">โดเมนที่จดทะเบียน (ตรงทั้งชื่อ)</label>
+        <input id="filter-registered_domain" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="เช่น exfil-lab.test">
+      </div>
+      <button id="clear" type="button" hidden>ล้างตัวกรอง</button>
+    </form>
+    <p id="empty" class="notice" hidden></p>
+    <div id="table" class="scroll" tabindex="0" role="region" aria-label="ตารางแจ้งเตือน">
+      <table>
+        <thead>
+          <tr><th>เวลา (UTC)</th><th>ระดับ</th><th>agent</th><th>โดเมน</th><th>ชื่อที่ถาม</th><th>คะแนน</th><th>โปรเซส</th><th>สถานะ</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="bar">
+      <span id="shown" class="quiet" role="status"></span>
+      <button id="more" type="button" hidden>โหลดเพิ่ม</button>
+    </div>
+  </main>
+
+  <main id="detail" hidden>
+    <p><a id="back" href="#/alerts">← กลับไปรายการ</a></p>
+    <div class="bar">
+      <h2 id="detail-title" tabindex="-1"></h2>
+      <span id="detail-severity"></span>
+      <span>สถานะ: <strong id="detail-status"></strong></span>
+    </div>
+    <p id="detail-why"></p>
+    <div id="detail-facts"></div>
+    <div class="columns">
+      <div id="detail-boxes"></div>
+      <form id="triage" class="box">
+        <h3>ผลการตรวจ</h3>
+        <p id="triage-last" class="quiet"></p>
+        <p id="triage-shown" class="note long" hidden></p>
+        <fieldset>
+          <legend>สถานะ</legend>
+          <label><input type="radio" name="status" value="new"> ใหม่</label>
+          <label><input type="radio" name="status" value="ack"> รับทราบ กำลังตรวจ</label>
+          <label><input type="radio" name="status" value="true_positive"> ภัยจริง</label>
+          <label><input type="radio" name="status" value="false_positive"> แจ้งผิด</label>
+        </fieldset>
+        <label for="note">หมายเหตุ</label>
+        <textarea id="note" rows="4" maxlength="2000"></textarea>
+        <p class="quiet">หมายเหตุใหม่แทนที่ของเดิม ของเดิมยังอยู่ใน audit log</p>
+        <button id="triage-save" class="primary" type="submit">บันทึก</button>
+        <p id="triage-result" role="status"></p>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

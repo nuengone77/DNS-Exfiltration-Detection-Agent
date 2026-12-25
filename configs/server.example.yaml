@@ -1,0 +1,18 @@
+# Copy to configs/server.yaml (ignored by git) and fill in. All settings are required.
+# Easier: python -m scripts.agents add <agent> --bind-ip <IP> makes that file, with the token and key.
+# Relative paths start at the repository root.
+bind_ip: 192.168.56.10     # EXAMPLE: the Kali address on VMnet1 (Host-only). 0.0.0.0 and public addresses are refused
+port: 8000
+db_path: data/server/server.db
+detection_config: configs/detection.yaml
+max_body_bytes: 1048576
+replay_window_s: 300       # needs both VM clocks in step
+rate_limit:                # per agent. Starting values, not measured
+  requests_per_s: 5
+  burst: 20
+agent_silent_after_s: 120  # an agent without a new heartbeat for longer than this is shown as silent
+scoring_timeout_s: 10      # the model is reported as unavailable if one group of 500 names takes longer
+agents:
+  - agent_id: win-vm-01
+    token_sha256: "REPLACE: SHA-256 of the agent's token, 64 lowercase hex characters, keep the quotes"
+    hmac_key_file: secrets/win-vm-01.key   # 64 lowercase hex characters, owner-only permissions

@@ -120,12 +120,13 @@ class WindowTracker:
         self._names: dict[str, int] = {}
 
     def add(self, agent_id: str, qname: str, ts: float, score: float,
-            process: str | None = None, now: float | None = None) -> list[WindowAlert]:
+            process: str | None = None, now: float | None = None, shown: str | None = None) -> list[WindowAlert]:
         """Add one query; return the alerts it causes (at most one per window size).
 
         ts: event time in epoch seconds. score: M1 score of this qname.
         now: receive time on the caller's clock, used only by expire(). Defaults to ts,
         which is right for offline replay; the server must pass its own clock.
+        shown: the name to use in example_qnames, if not qname.
         """
         if not math.isfinite(ts):
             raise ValueError("ts must be finite")
@@ -148,7 +149,7 @@ class WindowTracker:
             before = win.names
             self._count(win, name.sub, flagged)
             self._names[agent_id] = self._names.get(agent_id, 0) + win.names - before
-            _remember(win.flagged_examples if flagged else win.examples, name.qname)
+            _remember(win.flagged_examples if flagged else win.examples, name.qname if shown is None else shown)
             if process:
                 _remember(win.processes, process)
             alert = self._check(agent_id, key, win, ts)

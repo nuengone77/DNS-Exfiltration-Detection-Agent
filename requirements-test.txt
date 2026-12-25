@@ -1,0 +1,7 @@
+# Only for the browser tests of the dashboard (tests/e2e/test_dashboard_browser.py). Not needed on the server.
+# Added by the coordinator on 2026-12-22 for UI-5, approved by the students.
+# On Windows the tests use the installed Microsoft Edge, so no browser is downloaded. On Linux:
+#   python -m playwright install chromium
+playwright==1.66.1
+# transitive (from pip freeze)
+greenlet==3.5.6

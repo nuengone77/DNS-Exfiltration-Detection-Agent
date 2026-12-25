@@ -41,7 +41,7 @@
 |---|---|---|
 | `event_id` | UUID v4 string | ไม่ซ้ำ; server กันซ้ำ (I2) |
 | `agent_id` | string `[a-z0-9-]{3,32}` | ต้องตรงกับโทเค็น (AU6) |
-| `seq` | int ≥ 1 | เพิ่มขึ้นเสมอต่อ agent เก็บใน state file จึงไม่ย้อนเมื่อรีสตาร์ท (I6) |
+| `seq` | int ≥ 1 | เพิ่มขึ้นทีละ 1 ต่อ agent เก็บใน state file จึงไม่ย้อนเมื่อรีสตาร์ท (I6) ให้เลขเฉพาะ event ที่จะส่ง (ไม่รวมที่ pre-filter ตัด) เพราะ server นับเลขที่ขาดเป็น event ที่หาย (CR-005) |
 | `ts_utc` | ISO-8601 UTC ลงท้าย `Z` มี ms | ใช้เวลาจาก event ไม่ใช่เวลาที่ server รับ (N5) |
 | `source` | enum | `sysmon_eid22` \| `dnsclient_etw` (สำรอง `[ตรวจสอบ]`) |
 | `dns.qname` | string ≤ 253 | ตามที่เห็น; server ทำ normalize (ข้อ 7.1) |
@@ -90,8 +90,9 @@
 
 **กติกา**
 - ส่งเรียงลำดับ **ทีละ batch** รอตอบรับก่อนส่งถัดไป
-- `batch_seq` เพิ่มขึ้นทีละ 1 เมื่อเป็น batch ใหม่; ส่งซ้ำ batch เดิมต้องใช้ `batch_seq` และเนื้อหา**เหมือนเดิมทุกไบต์**
-- server: เวลา `ts_sent_utc` ต้องห่างจากนาฬิกา server ไม่เกิน ±`replay_window_s` (เริ่มต้น 300) (AU7); `batch_seq` เดิม + เนื้อหาเดิม ⇒ ตอบ `duplicate` โดยไม่ประมวลผลซ้ำ; `batch_seq` เดิมแต่เนื้อหาต่าง หรือย้อนหลัง ⇒ 409
+- `batch_seq` เพิ่มขึ้นทีละ 1 เมื่อเป็น batch ใหม่; ส่งซ้ำ batch เดิมต้องใช้ `batch_seq` และเนื้อหา**เหมือนเดิมทุกไบต์** ยกเว้นกรณี `stale_timestamp` ข้อถัดไป
+- batch ที่ค้างนาน (CR-004): ถ้า server ตอบ 400 รหัส `stale_timestamp` ให้ agent ใส่ `ts_sent_utc` ใหม่แล้วเซ็นใหม่ โดยใช้ `batch_seq` และ `events` **ชุดเดิม** แล้วส่งอีกครั้ง ห้ามทิ้ง event; ถ้ายังได้ `stale_timestamp` อีก แปลว่านาฬิกาไม่ตรง ให้บันทึก log และ retry ตาม backoff ต่อไป
+- server: เวลา `ts_sent_utc` ต้องห่างจากนาฬิกา server ไม่เกิน ±`replay_window_s` (เริ่มต้น 300) (AU7) เกินกว่านั้น ⇒ 400 `stale_timestamp` และไม่เก็บอะไร; `batch_seq` เดิม + `events` เดิม ⇒ ตอบ `duplicate` โดยไม่ประมวลผลซ้ำ; `batch_seq` เดิมแต่ `events` ต่าง หรือย้อนหลัง ⇒ 409 ("เดิม" เทียบจาก `events` ทั้งชุดรวมลำดับ ไม่ใช่ทั้ง body)
 - retry: exponential backoff + jitter (A3) ไม่ทิ้ง event; event ค้างอยู่ใน spool
 
 **ตอบกลับ**
@@ -106,7 +107,7 @@
 | HTTP | ความหมาย |
 |---|---|
 | 200 | รับแล้ว (รวมกรณี duplicate) |
-| 400 | schema/validation ผิดทั้ง batch (ใส่เหตุผล) |
+| 400 | schema/validation ผิดทั้ง batch (ใส่เหตุผล) หรือ `stale_timestamp` (เซ็นใหม่แล้วส่งซ้ำได้) |
 | 401 | โทเค็นขาด/ผิด หรือ HMAC ไม่ตรง |
 | 403 | `agent_id` ไม่ตรงโทเค็น หรือยังไม่ลงทะเบียน (AU5, AU6) |
 | 409 | `batch_seq` ชนหรือย้อน |
@@ -127,7 +128,12 @@
  "prefilter_dropped":{"PF1":0,"PF2":0,"PF3":0},
  "cpu_pct":1.2,"rss_mb":48.0,"chain_head":"...","gap_events":0,"config_sha256":"..."}
 ```
-server ถือว่า agent "เงียบ" เมื่อไม่มี heartbeat เกิน `agent_silent_after_s` (เริ่มต้น 120) (A7)
+ตอบกลับ (CR-005): 200 `{"status":"accepted","server_time_utc":"..."}` โดย `status` ∈ `accepted` \| `duplicate`; รหัสผิดพลาดเหมือน `POST /v1/events` แต่ไม่มี 409
+- `ts_utc` ต้องห่างจากนาฬิกา server ไม่เกิน ±`replay_window_s` ไม่งั้นตอบ 400 `stale_timestamp`
+- heartbeat ที่ `ts_utc` ไม่ใหม่กว่าอันล่าสุด ⇒ `duplicate` และ**ไม่นับว่า agent ยังทำงาน** (กันการส่ง heartbeat เก่าซ้ำเพื่อปิดบัง agent ที่เงียบ)
+- โควตาความถี่แยกจากของ batch
+
+server ถือว่า agent "เงียบ" เมื่อไม่มี heartbeat ใหม่เกิน `agent_silent_after_s` (เริ่มต้น 120) นับจากเวลาที่ server รับ (A7) การส่ง batch ไม่นับเป็น heartbeat
 
 ## 5. API ฝั่งแดชบอร์ด (`API_VERSION = "1"`)
 
@@ -141,12 +147,22 @@ server ถือว่า agent "เงียบ" เมื่อไม่มี
 | `GET /api/v1/alerts/{alert_id}` | รายละเอียดและหลักฐาน |
 | `POST /api/v1/alerts/{alert_id}/triage` | ผู้วิเคราะห์ตั้งสถานะ + หมายเหตุ (บันทึก audit log) |
 | `GET /api/v1/incidents?since=&limit=` | กลุ่มแจ้งเตือนที่เกี่ยวกัน (ข้อ 6.2) `[เลือก]` |
-| `GET /api/v1/agents` | สถานะ agent: heartbeat ล่าสุด, เงียบหรือไม่, spool, ช่องว่าง, pre-filter |
+| `GET /api/v1/agents` | สถานะ agent: heartbeat ล่าสุด (เวลา server), เงียบหรือไม่, spool, ช่องว่าง, pre-filter โดย `gap_events` = ค่าที่มากกว่าระหว่างที่ agent รายงานกับจำนวน `seq` ที่ server ไม่เคยได้รับ (สองค่าซ้อนกัน จึงไม่บวก, CR-005) |
 | `GET /api/v1/model` | โมเดลที่ใช้งาน: `model_id`, sha256, วันที่เทรน, FEATURE_SPEC_VERSION, เกณฑ์, สรุปผลบน validation |
 | `GET /api/v1/audit?since=&limit=` | audit log (เฉพาะบทบาท admin) `[เลือก]` |
 | `GET /v1/health` | สุขภาพ server (ไม่ต้องล็อกอิน ไม่เปิดข้อมูลใดๆ) |
 
 รูปแบบข้อผิดพลาดทุกเส้นทาง: `{"error":{"code":"...","message":"..."}}`
+
+**ข้อความของ login, triage และ audit (CR-006):**
+- `POST /auth/login` ส่ง `{"username":"...","password":"..."}` ⇒ 200 `{"username":"...","role":"analyst"|"admin"}` และตั้ง cookie `session` (HttpOnly, SameSite=Strict); ผิดไม่ว่ากรณีใด ⇒ 401 `login_failed` โดยไม่บอกว่าส่วนไหนผิด; เกิน 5 ครั้งต่อที่อยู่เครื่อง (จากนั้นนาทีละ 5) ⇒ 429 `rate_limited` พร้อม `Retry-After`
+- session หมดเมื่อไม่ได้ใช้ 30 นาที, ครบ 8 ชั่วโมง หรือเปลี่ยนรหัสผ่าน
+- `POST /auth/logout` ⇒ 200 `{"status":"ok"}` แม้ไม่มี session
+- `POST .../triage` ส่ง `{"status":"...","note":"..."|null}` ต้องมีทั้งสองช่อง; `note` ยาวไม่เกิน 2000 อักขระและแทนที่ของเดิม (ของเดิมอยู่ใน audit log) ⇒ ตอบ alert ที่แก้แล้ว
+- `GET /api/v1/audit` ⇒ `{"entries":[{"id","at_utc","actor","action","detail"}],"next_cursor"}` และรับ `cursor`
+- ถ้าไม่ส่ง `since`: `summary`, `incidents`, `audit` ใช้ 24 ชั่วโมงล่าสุด ส่วน `alerts` ตอบทั้งหมด
+- ถ้าไม่ได้เริ่มตรวจจับ: `model` ใน summary เป็น `null` และ `GET /api/v1/model` ตอบ 503 `model_unavailable`
+- รหัสอื่น: 401 `not_logged_in`, 403 `admin_only`, 403 `wrong_origin` (คำขอจากหน้าเว็บอื่น), 404 `not_found`, 415 `json_required`
 
 ## 6. Alert
 
@@ -200,6 +216,7 @@ server ถือว่า agent "เงียบ" เมื่อไม่มี
 > ปรับจากรายการ F1 ในแผนล่าสุด ให้ **คำนวณจาก subdomain เท่านั้น** เหตุผล: ใน dataset จำนวนมากโดเมนปลายทางของการโจมตีเป็นโดเมนเดียวหรือไม่กี่โดเมน (เช่น CIC ใช้โดเมนเดียวตามหน้า dataset) ถ้าใส่ feature ที่ขึ้นกับตัว registered domain (เช่น ความยาวชื่อเต็ม, SLD) โมเดลจะ "จำชื่อโดเมน" แทนที่จะเรียนรู้รูปแบบข้อมูลที่ถูกเข้ารหัส และใช้ไม่ได้เมื่อโดเมนเปลี่ยน ให้ data role ตรวจและยืนยันกับ dataset จริงก่อน `[ตรวจสอบ]`
 
 ### 7.1 Normalize และการแยกส่วน
+0. ชื่อจาก event ของ agent เป็นข้อความ ให้ server แปลงเป็น**หนึ่งอักขระต่อหนึ่งไบต์ที่ส่งจริง**ก่อนทุกขั้น: `qname.encode("utf-8").decode("latin-1")` (`common.domain.wire_name`, CR-001) ชื่อที่เป็น ASCII ไม่เปลี่ยน ชื่อที่อ่านจาก PCAP อยู่ในรูปนี้แล้ว ห้ามแปลงซ้ำ `registered_domain` ที่บันทึกและใช้เทียบเป็นรูปไบต์ ส่วน `qname` และ `example_qnames` ในแจ้งเตือนแสดงข้อความเดิม ตัวอย่าง: `contract/fixtures/non_ascii_names.json`
 1. ตัดช่องว่าง, แปลงเป็นตัวพิมพ์เล็ก, ตัด `.` ท้ายชื่อ
 2. `registered_domain` ด้วย `common/domain.py`: ใช้ public suffix list แบบ**ออฟไลน์** (snapshot ตรึงเวอร์ชันและบันทึก hash) + กฎพิเศษ: ชื่อที่ลงท้าย `.test` ให้ถือ `x.test` เป็น TLD จึง registered domain = สองป้ายสุดท้าย (เช่น `exfil-lab.test`)
 3. `sub` = ส่วนของ qname ทางซ้ายของ registered domain (ไม่รวมจุดคั่น); ถ้า qname เท่ากับ registered domain ⇒ `sub = ""`
@@ -298,7 +315,7 @@ models/<model_id>/
 |---|---|---|
 | `configs/agent.yaml` | agent | `agent_id`, `forward_mode`, `pf_min_sub_len`, ที่อยู่ server, batch size/เวลา, ขนาด spool สูงสุด + พฤติกรรมเมื่อเต็ม, ที่เก็บโทเค็น/คีย์ (ไฟล์สิทธิ์จำกัด ไม่ใส่ค่าในไฟล์นี้) |
 | `configs/server.yaml` | server | พอร์ต, IP ที่ผูก, `max_body_bytes`, `replay_window_s`, rate limit, `agent_silent_after_s`, ที่เก็บ DB/log, รายชื่อ agent ที่ลงทะเบียน (hash ของโทเค็น) |
-| `configs/detection.yaml` | server + data_model | path/hash ของโมเดล, `t_med`, `t_high`, path allowlist, `incident_gap_s`, และของ M2: `windows_s` (600, 3600), `v_min`, `f_min`, `m2_high_enabled` (เริ่มต้น `false`), `max_names_per_window`, `max_names_per_agent` |
+| `configs/detection.yaml` | server + data_model | path/hash ของโมเดล, `manifest_sha256`, `t_med`, `t_high`, path allowlist, `incident_gap_s`, และของ M2: `windows_s` (600, 3600), `v_min`, `f_min`, `m2_high_enabled` (เริ่มต้น `false`), `max_names_per_window`, `max_names_per_agent` |
 | `configs/allowlist.txt` | data_model | โดเมนที่น่าเชื่อถือ (ออฟไลน์) ที่มาและวันที่ใน `docs/decisions.md` `[ตรวจสอบ: เงื่อนไขการใช้รายชื่อ]` |
 | `data/sessions.yaml` | devops (เขียนโดย sim) | ground truth ฉากใน lab รูปแบบตามแผนล่าสุด ข้อ 9.5 |
 
@@ -339,7 +356,5 @@ models/<model_id>/
 | D2 | pre-filter ที่ agent | รองรับทั้งสองโหมด ค่าเริ่มต้น `all` |
 | D7 | HMAC อย่างเดียว หรือ + TLS | HMAC (+ TLS ถ้าทำ F3.4) |
 | D9 | รูปแบบไฟล์โมเดล | joblib + hash |
-| CR-001 | ชื่อที่มีไบต์นอก ASCII: เมื่อ escape เป็น `\xHH` ความยาวอาจเกิน 253 แล้วถูกปฏิเสธ (กลายเป็นช่องหลบ) ต้องกำหนดเพดานใหม่พร้อมข้อความของ CR-001 | ยังไม่รองรับ |
-| CR-004 | server ล่มนานกว่า `replay_window_s` แล้ว batch ที่ค้างส่งไม่ได้อีก | ยังไม่แก้ |
 | — | `qtype`, `status` จาก Sysmon | `[ตรวจสอบ]` จากตัวอย่างจริง |
 | — | คอลัมน์ของ dataset ตรงกับ feature spec | `[ตรวจสอบ]` ใน prompt ขั้น 5 |

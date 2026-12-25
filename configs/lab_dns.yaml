@@ -1,0 +1,11 @@
+# Settings of the lab DNS server (python -m lab.dns_server). No secrets here. All settings are required.
+bind_ip: 192.168.56.10     # EXAMPLE: the Kali address on VMnet1 (Host-only), or give --bind-ip. 0.0.0.0 is refused
+port: 53
+zones:                     # names the lab answers for. Only .test names are accepted
+  - exfil-lab.test
+  - cdn-like.test
+  - trusted-zone.test
+answer_ip: 192.168.56.10   # EXAMPLE: the A record of every name in the zones. Must be a private address
+other_names: nxdomain      # every other name: nxdomain, or answer_ip (then apps get further before they fail)
+ttl_s: 60
+log_dir: data/lab/dns      # one JSONL file per run, only to measure event loss (X6), never an input of the detection

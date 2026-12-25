@@ -1,7 +1,7 @@
 # M2 design: detection over time windows
 
-Status: design accepted 2026-12-22. Step (a), `features/window.py` with offline tests, is built. It is not connected to a
-server and has not been evaluated on new data. `v_min` and `f_min` are starting proposals, not calibrated or frozen.
+Status: design accepted 2026-12-22. Step (a), `features/window.py` with offline tests, is built. Since V-5 it is
+connected to the server (`detection/pipeline.py`), MEDIUM only. It has not been evaluated on new data. `v_min` and `f_min` are starting proposals, not calibrated or frozen.
 
 ## 1. What M2 is for, and what it is not for
 
@@ -72,6 +72,12 @@ domains. Script: `scripts/m2_probe_benign.py`.
 
 For comparison, M1 alone flags about 16 events per hour in the same data.
 
+**Correction 2026-12-23.** The table leaves out the domains of the test split. `eval/benign.py` repeats it exactly for the
+other domains (22,275 and 13,126 windows, maxima 536 and 596). With **all** domains of the same recordings, V >= 800 occurs
+in 7 windows and V >= 400 in 29, in 18.7 hours. All 7 are the advertising domain `googlesyndication.com` in the 3600 s
+window, up to V = 1021. So the starting value 800 is over the budget of 1 false alert per 8 hours on this data. The value
+is not changed because of this; the rule in section 6 sets it from new recordings.
+
 Read this with care:
 - The values were chosen after looking at this data, so 0 false alerts is not an estimate of the real rate.
 - Even taken at face value, 0 in 18.7 hours only bounds the rate below about 0.16 per hour (95%), or about 4 per day of
@@ -115,6 +121,10 @@ Expected results by rate, calculated and not measured. Data labels only; the rat
 
 Times assume the transfer starts at the beginning of a window and is long enough to reach the limit.
 
+Note 2026-12-23: V counts the whole subdomain, so sequence and session labels add to it. In the first lab session with
+8-character chunks (P01, about 20 characters per name with those labels) V reached 800 at name 41, not at name 100. For
+such layouts the table is too pessimistic; "missed" there holds for names that carry data labels only.
+
 ## 6. Data needed
 
 | set | content | use |
@@ -130,7 +140,7 @@ Times assume the transfer starts at the beginning of a window and is long enough
   the 600 s windows and 1 for the 3600 s window in an hour). This is the strict reading, fixed before collecting.
 - Benign collection: NAT, no generator running, no personal accounts. Attack sessions: Host-only, `.test` zones, dummy
   data, and the pre-experiment checklist first.
-- Attack sessions need the generator's sending mode, which does not exist yet, and lab stages O-2 and O-3.
+- Attack sessions are sent with `sim/lab_send.py` (first session on the VMs 2026-12-23), see lab/README.md section 5.
 
 ## 7. Evaluation
 
@@ -147,7 +157,8 @@ Times assume the transfer starts at the beginning of a window and is long enough
   pushes out its own oldest windows, slow ones first. This is counted in `evicted_windows` and must be shown, not ignored.
 - Late events are placed by event time. Re-sent events cannot count twice, because V and F count distinct names.
 - State expires by the server's clock, never by event time. Otherwise one far-future timestamp could blind detection.
-- State is in memory only: a server restart loses the open windows. Saving it is a decision for the server stage.
+- State is in memory. After a restart the server rebuilds it from events received in the last 2 hours (at most 200,000).
+  The database keeps one alert per agent, domain, window and severity, so a rebuild does not repeat alerts.
 - The agent must run with `forward_mode: all`. The pre-filter drops subs shorter than 6 characters, which hides very short
   chunks from `V`.
 - Tests (`tests/test_features_window.py`): hand-computed windows, boundary split, duplicates, late events, allowlist, caps,

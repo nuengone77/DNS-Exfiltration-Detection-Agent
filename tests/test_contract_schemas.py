@@ -14,7 +14,7 @@ from common.schema import event_reject_reason, first_error, format_utc, parse_ut
 ROOT = Path(__file__).resolve().parents[1] / "contract"
 API = {"alerts": "alerts", "alert_detail": "alert_detail", "alert_detail_window": "alert_detail",
        "incidents": "incidents", "summary": "summary", "agents": "agents", "model": "model",
-       "error_401": "error"}
+       "error_401": "error", "login": "login_response", "audit": "audit"}
 
 
 def load(path):

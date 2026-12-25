@@ -1,0 +1,52 @@
+[
+ {
+  "qname": "\u0e20\u0e32\u0e29\u0e32\u0e44\u0e17\u0e22.exfil-lab.test",
+  "bytes_hex": "e0b8a0e0b8b2e0b8a9e0b8b2e0b984e0b897e0b8a22e657866696c2d6c61622e74657374",
+  "wire_name": "\u00e0\u00b8\u00a0\u00e0\u00b8\u00b2\u00e0\u00b8\u00a9\u00e0\u00b8\u00b2\u00e0\u00b9\u0084\u00e0\u00b8\u0097\u00e0\u00b8\u00a2.exfil-lab.test",
+  "registered_domain": "exfil-lab.test",
+  "sub": "\u00e0\u00b8\u00a0\u00e0\u00b8\u00b2\u00e0\u00b8\u00a9\u00e0\u00b8\u00b2\u00e0\u00b9\u0084\u00e0\u00b8\u0097\u00e0\u00b8\u00a2",
+  "features": {
+   "sub_len": 21,
+   "sub_num_labels": 1,
+   "max_label_len": 21,
+   "mean_label_len": 21.0,
+   "sub_entropy": 2.622733639029705,
+   "digit_ratio": 0.0,
+   "alpha_ratio": 0.0,
+   "other_ratio": 1.0,
+   "hex_ratio": 0.0,
+   "vowel_ratio": 0.0,
+   "longest_digit_run": 0,
+   "longest_consonant_run": 0,
+   "unique_char_ratio": 0.42857142857142855,
+   "charset_hex": 0,
+   "charset_base32": 0,
+   "charset_b64url": 0
+  }
+ },
+ {
+  "qname": "caf\u00e9.exfil-lab.test",
+  "bytes_hex": "636166c3a92e657866696c2d6c61622e74657374",
+  "wire_name": "caf\u00c3\u00a9.exfil-lab.test",
+  "registered_domain": "exfil-lab.test",
+  "sub": "caf\u00e3\u00a9",
+  "features": {
+   "sub_len": 5,
+   "sub_num_labels": 1,
+   "max_label_len": 5,
+   "mean_label_len": 5.0,
+   "sub_entropy": 2.321928094887362,
+   "digit_ratio": 0.0,
+   "alpha_ratio": 0.6,
+   "other_ratio": 0.4,
+   "hex_ratio": 0.6,
+   "vowel_ratio": 0.3333333333333333,
+   "longest_digit_run": 0,
+   "longest_consonant_run": 1,
+   "unique_char_ratio": 1.0,
+   "charset_hex": 0,
+   "charset_base32": 0,
+   "charset_b64url": 0
+  }
+ }
+]

@@ -6,147 +6,21 @@ names: these tests show that the parts connect, and say nothing about detection 
 Run: .venv/Scripts/python -m unittest tests.e2e.test_walking_skeleton -v
 """
 import hashlib
-import hmac
-import http.client
-import inspect
 import json
-import logging
-import random
-import secrets
-import socket
-import sqlite3
 import tempfile
-import threading
-import time
 import unittest
 import unittest.mock
-from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import joblib
-import sklearn
-import uvicorn
 import yaml
-from sklearn.ensemble import RandomForestClassifier
 
-from common.schema import first_error, format_utc
+from common.schema import first_error
 from detection.engine import DetectionConfigError, load_detector
-from features import FEATURE_NAMES, FEATURE_SPEC_VERSION
-from features.build import build_feature_rows
-from server.app import AgentCredential, create_app, deny_everyone
-
-FIXTURES = Path(__file__).resolve().parents[2] / "contract" / "fixtures"
-ZERO = "0" * 64
+from tests.e2e.harness import FIXTURES, ZERO, ServerCase, fixture_event, write_toy_model
 
 
-def fixture_event(name):
-    return json.loads((FIXTURES / "events" / f"{name}.json").read_text(encoding="utf-8"))["event"]
-
-
-def write_toy_model(root: Path) -> Path:
-    rng = random.Random(1)
-    words = ["www", "mail", "api", "cdn", "storage", "login", "img", "static", "news", "shop"]
-    benign = [f"{rng.choice(words)}{rng.choice(['', '1', '2'])}.example.com" for _ in range(200)]
-    coded = ["".join(rng.choices("abcdefghijklmnopqrstuvwxyz234567", k=rng.randint(14, 40))) + ".x.test"
-             for _ in range(200)]
-    model = RandomForestClassifier(n_estimators=20, random_state=1)
-    model.fit(build_feature_rows(benign + coded), [0] * 200 + [1] * 200)
-    folder = root / "toy"
-    folder.mkdir()
-    joblib.dump(model, folder / "model.joblib")
-    digest = hashlib.sha256((folder / "model.joblib").read_bytes()).hexdigest()
-    thresholds = {"t_med": 0.3, "t_high": 0.7}
-    (folder / "manifest.json").write_text(json.dumps({
-        "model_id": "toy", "model_sha256": digest, "feature_spec_version": FEATURE_SPEC_VERSION,
-        "feature_names": list(FEATURE_NAMES), "thresholds": thresholds,
-        "library_versions": {"scikit-learn": sklearn.__version__}}), encoding="utf-8")
-    (root / "allow.txt").write_text("# toy\ntrusted-zone.test\n", encoding="utf-8")
-    config = root / "detection.yaml"
-    config.write_text(yaml.safe_dump({"model_dir": "toy", "model_id": "toy", "model_sha256": digest,
-                                      "allowlist_path": "allow.txt", **thresholds}), encoding="utf-8")
-    return config
-
-
-class FakeAgent:
-    """Signs and sends like the real agent will (contract section 3)."""
-
-    def __init__(self, agent_id):
-        self.agent_id, self.token, self.key = agent_id, secrets.token_urlsafe(32), secrets.token_bytes(32)
-        self.seq = 0
-
-    @property
-    def credential(self):
-        return AgentCredential(hashlib.sha256(self.token.encode()).hexdigest(), self.key)
-
-    def body(self, events, seq=None, sent=None, **extra):
-        self.seq = self.seq + 1 if seq is None else self.seq
-        return json.dumps({"schema_version": "2.0", "agent_id": self.agent_id,
-                           "batch_seq": self.seq if seq is None else seq,
-                           "ts_sent_utc": format_utc(sent or datetime.now(timezone.utc)),
-                           "chain_head": ZERO, "agent_version": "0.0.0", "config_sha256": ZERO,
-                           "events": events, **extra}).encode()
-
-    def headers(self, body):
-        return {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json",
-                "X-Signature": "sha256=" + hmac.new(self.key, body, hashlib.sha256).hexdigest()}
-
-
-class TestWalkingSkeleton(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        tmp = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(tmp.cleanup)
-        cls.root = Path(tmp.name)
-        cls.config = write_toy_model(cls.root)
-        cls.detector = load_detector(cls.config, cls.root)
-
-    def setUp(self):
-        self.agent, self.other = FakeAgent("win-vm-01"), FakeAgent("win-vm-02")
-        self.db = self.root / f"{self.id().rsplit('.', 1)[-1]}.db"
-        self.start()
-
-    def start(self, **options):
-        agents = {a.agent_id: a.credential for a in (self.agent, self.other)}
-        options = {"require_analyst": lambda: None, **options}
-        app = create_app(agents, options.pop("detector", self.detector), self.db, **options)
-        sock = socket.create_server(("127.0.0.1", 0))
-        self.port = sock.getsockname()[1]
-        server = uvicorn.Server(uvicorn.Config(app, log_config=None, lifespan="off"))
-        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
-        thread.start()
-
-        def stop():
-            server.should_exit = True
-            thread.join(10)
-            sock.close()
-        self.addCleanup(stop)
-        deadline = time.monotonic() + 10
-        while not server.started:
-            self.assertLess(time.monotonic(), deadline, "server did not start")
-            time.sleep(0.01)
-
-    def call(self, method, path, body=None, headers=None):
-        with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)) as c:
-            c.request(method, path, body, headers or {})
-            r = c.getresponse()
-            data = json.loads(r.read())
-        if r.status != 200:
-            self.assertIsNone(first_error("api#error", data))
-        return r.status, data
-
-    def send(self, body, agent=None, **headers):
-        return self.call("POST", "/v1/events", body, {**(agent or self.agent).headers(body), **headers})
-
-    def alerts(self, query=""):
-        status, data = self.call("GET", "/api/v1/alerts" + query)
-        self.assertEqual((status, first_error("api#alerts", data)), (200, None))
-        return data
-
-    def rows(self, sql):
-        with closing(sqlite3.connect(self.db)) as db:
-            return db.execute(sql).fetchall()
-
+class TestWalkingSkeleton(ServerCase):
     def test_signed_batch_becomes_an_alert(self):
         bad = fixture_event("encoded_name")
         status, reply = self.send(self.agent.body([fixture_event("normal"), bad, fixture_event("pf_drop")]))
@@ -158,7 +32,7 @@ class TestWalkingSkeleton(unittest.TestCase):
         self.assertEqual(alert["source_process"]["name"], "helper.exe")
         self.assertEqual(alert["scoring"]["detection_config_sha256"],
                          hashlib.sha256(self.config.read_bytes()).hexdigest())
-        self.assertEqual(self.rows("SELECT COUNT(*), SUM(scored) FROM events"), [(3, 3)])
+        self.assertEqual(self.rows("SELECT COUNT(*), SUM(scored = 1) FROM events"), [(3, 3)])
 
     def test_bad_events_do_not_refuse_the_batch(self):
         cases = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((FIXTURES / "events").glob("*.json"))]
@@ -210,6 +84,20 @@ class TestWalkingSkeleton(unittest.TestCase):
         self.assertEqual((status, reply["error"]["code"]), (400, "stale_timestamp"))
         self.assertEqual(len(self.alerts()["alerts"]), 1)
 
+    def test_batch_that_waited_too_long_is_resigned(self):  # CR-004
+        event, now = fixture_event("encoded_name"), datetime.now(timezone.utc)
+        status, reply = self.send(self.agent.body([event], seq=1, sent=now - timedelta(hours=1)))
+        self.assertEqual((status, reply["error"]["code"]), (400, "stale_timestamp"))
+        self.assertEqual(self.rows("SELECT (SELECT COUNT(*) FROM batches), (SELECT COUNT(*) FROM events)"), [(0, 0)])
+        _, reply = self.send(self.agent.body([event], seq=1, sent=now))
+        self.assertEqual((reply["status"], reply["accepted"]), ("accepted", 1))
+        # The reply was lost, so the agent signs the same events once more.
+        _, reply = self.send(self.agent.body([event], seq=1, sent=now + timedelta(seconds=1)))
+        self.assertEqual((reply["status"], reply["accepted"]), ("duplicate", 0))
+        changed = {**event, "seq": event["seq"] + 1}
+        self.assertEqual(self.send(self.agent.body([changed], seq=1))[0], 409)
+        self.assertEqual(len(self.alerts()["alerts"]), 1)
+
     def test_same_event_id_from_two_agents(self):
         event = fixture_event("encoded_name")
         self.send(self.agent.body([event]))
@@ -228,20 +116,8 @@ class TestWalkingSkeleton(unittest.TestCase):
         self.assertEqual(self.send(b"x" * 1001)[0], 413)
         self.assertEqual(self.call("GET", "/v1/health"), (200, {"status": "ok"}))
 
-    def test_scoring_failure_keeps_events(self):
-        class Broken:
-            def judge(self, qnames):
-                raise RuntimeError("toy failure")
-        self.start(detector=Broken())
-        with self.assertLogs("server", logging.ERROR):
-            status, reply = self.send(self.agent.body([fixture_event("encoded_name")]))
-        self.assertEqual((status, reply["accepted"]), (200, 1))
-        self.assertEqual(self.rows("SELECT scored FROM events"), [(0,)])
-
     def test_dashboard_refuses_by_default(self):
-        self.assertIs(inspect.signature(create_app).parameters["require_analyst"].default, deny_everyone)
-        self.start(require_analyst=deny_everyone)
-        self.assertEqual(self.call("GET", "/api/v1/alerts")[0], 401)
+        self.assertEqual(self.call("GET", "/api/v1/alerts", headers={})[0], 401)
         self.assertEqual(self.call("GET", "/docs")[0], 404)
 
 

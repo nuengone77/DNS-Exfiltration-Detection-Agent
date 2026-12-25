@@ -3,11 +3,12 @@
 model_dir: models/rf_fs1.0_20261221_dc
 model_id: rf_fs1.0_20261221_dc
 model_sha256: 564ad4d734dd8426bc9ed06c47ef776210d98b45c48a9989db2b5beb1320184f
+manifest_sha256: 1412afae5539b5bd7a0a44111b513cba271a873208848abea5433c42b1e3ea1d
 t_med: 0.0588745541194601
 t_high: 0.630574300115123
 allowlist_path: null  # no allowlist chosen yet
 
-# M2 window rule (docs/M2_design.md). NOT connected to the server yet, NOT calibrated.
+# M2 window rule (docs/M2_design.md). Connected to the server; v_min and f_min are NOT calibrated.
 windows_s: [600, 3600]
 v_min: 800
 f_min: 10

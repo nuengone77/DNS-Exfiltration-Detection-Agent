@@ -1,0 +1,13 @@
+{
+ "version": "0.0.1",
+ "configurations": [
+  {
+   "name": "dashboard-mock",
+   "runtimeExecutable": ".venv/Scripts/python.exe",
+   "runtimeArgs": [
+    "dashboard/mock/server.py"
+   ],
+   "port": 8100
+  }
+ ]
+}

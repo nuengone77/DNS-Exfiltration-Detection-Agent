@@ -1,0 +1,16 @@
+# Copy to configs/agent.yaml (ignored by git) on the Windows machine. All settings are required. No secrets here.
+agent_id: win-vm-01          # must be the name registered on the server (scripts/agents.py)
+log_channel: Microsoft-Windows-Sysmon/Operational
+start_from: now              # first start only: now, or oldest = also everything already in the log
+poll_interval_s: 2
+max_events_per_poll: 2000    # upper limit of work per poll; the rest follows in the next one
+spool_dir: data/agent        # events, reading position and agent.log; only this account can read it
+spool_file_max_bytes: 10000000
+spool_max_bytes: 200000000   # about 280,000 events. When full: old sent events go first, unsent ones never (docs/STATUS.md)
+server_ip: 192.168.150.10    # the server's lab address. "" = collect only, send nothing
+server_port: 8000
+secrets_dir: secrets         # agent.token and agent.key, made by scripts/agents.py on the server
+send_interval_s: 2           # new events wait at most about this long
+max_batch_events: 500
+max_batch_bytes: 900000      # must stay below max_body_bytes of the server (1048576)
+heartbeat_interval_s: 30     # the server shows the agent as silent after agent_silent_after_s (120) without one

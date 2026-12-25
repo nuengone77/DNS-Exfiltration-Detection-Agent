@@ -225,6 +225,8 @@ Set-DnsClientServerAddress -InterfaceAlias "Ethernet0" -ServerAddresses <NET>.10
 
 ## 8. ตรวจ isolation (ทำทุกครั้งก่อนรันฉากโจมตี)
 
+> มีสคริปต์ตรวจให้แล้วทั้งสองเครื่อง: `lab/check_isolation.py` (Kali) และ `lab/check_isolation.ps1` (Windows) วิธีใช้อยู่ใน `lab/README.md` คำสั่งด้านล่างไว้ตรวจเองด้วยมือ
+
 **Kali (ช่วง Host-only)**
 ```bash
 ip addr                         # ต้องมีเฉพาะที่อยู่ <NET>.10 บน lab (ไม่มี NAT)
