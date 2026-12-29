@@ -128,6 +128,13 @@ class TestFolder(unittest.TestCase):
         _, _, about = benign.load(self.folder(["a.x.com", "b.x.com", "c.x.com"], sessions=f"start {START.isoformat()} d\nend {end} d\n"))
         self.assertEqual((about["events"], about["events_outside_recordings"]), (2, 1))
 
+    def test_other_event_kinds_are_counted_not_scored(self):
+        folder = self.folder(["a.x.com", "b.x.com"])
+        text = "".join(xml(100 + i, START, "never.used.com").replace("<EventID>22<", f"<EventID>{kind}<") for i, kind in enumerate((1, 3, 3)))
+        (folder / "more.xml").write_text(f"<Events>{text}</Events>", encoding="utf-8")
+        events, _, about = benign.load(folder)
+        self.assertEqual((len(events), about["events_unusable"], about["other_events"]), (2, 0, {"eid1": 1, "eid3": 2}))
+
     def test_choose_counts_the_alerts_the_server_would_raise(self):
         names = [LONG.format(i) + ".big.com" for i in range(40)] + ["same.small.com"] * 500  # 2000 characters, one name
         folder = self.folder(names)
@@ -188,14 +195,15 @@ function Get-CimInstance($Class) {
 function Get-Service { [pscustomobject]@{ Status = $env:T_SYSMON } }
 function Get-ItemProperty { [pscustomobject]@{ BuiltInDnsClientEnabled = 0; DnsOverHttpsMode = $env:T_DOH } }
 function Get-NetRoute { if ($env:T_ROUTE) { 'x' } }
-function cmd { $global:LASTEXITCODE = [int]$env:T_EXPORT; Set-Content (($args[1] -split '"')[1]) 'x' }
+function cmd { $global:LASTEXITCODE = [int]$env:T_EXPORT; Set-Content (($args[1] -split '"')[-2]) $args[1] }
+function Get-WinEvent($FilterHashtable, $MaxEvents) { if ($env:T_EVENTS -split ',' -contains $FilterHashtable.Id) { 'x' } }
 """
 
 
 @unittest.skipUnless(shutil.which("powershell"), "needs Windows PowerShell")
 class TestRecordScript(unittest.TestCase):
     def run_script(self, folder, what, **changes):
-        settings = {"T_RUNS": "explorer.exe", "T_BOOT": "5", "T_SYSMON": "Running", "T_DOH": "off", "T_ROUTE": "1", "T_EXPORT": "0", **changes}
+        settings = {"T_RUNS": "explorer.exe", "T_BOOT": "5", "T_SYSMON": "Running", "T_DOH": "off", "T_ROUTE": "1", "T_EXPORT": "0", "T_EVENTS": "1,3,22", **changes}
         script = folder.parent / "run.ps1"
         script.write_text(f"{FAKES}\n& '{ROOT / 'lab' / 'benign' / 'record.ps1'}' -{what} -Set dev -Folder '{folder}'", encoding="utf-8")
         return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
@@ -205,7 +213,7 @@ class TestRecordScript(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "dev"
             for change in ({"T_RUNS": "python -m agent"}, {"T_RUNS": "python.exe -m sim.lab_send --seed 1"}, {"T_SYSMON": "Stopped"},
-                           {"T_DOH": "automatic"}, {"T_ROUTE": ""}):
+                           {"T_DOH": "automatic"}, {"T_ROUTE": ""}, {"T_EVENTS": "22"}, {"T_EVENTS": "1,22"}, {"T_EVENTS": "3,22"}):
                 with self.subTest(change):
                     self.assertNotEqual(self.run_script(folder, "Start", **change).returncode, 0)
                     self.assertFalse(folder.exists())
@@ -216,6 +224,9 @@ class TestRecordScript(unittest.TestCase):
             self.assertNotEqual(self.run_script(folder, "Stop", T_EXPORT="5").returncode, 0)
             done = self.run_script(folder, "Stop")
             self.assertEqual(done.returncode, 0, done.stderr)
+            [export] = folder.glob("*.xml")
+            for number in (1, 3, 22):
+                self.assertIn(f"EventID={number}", export.read_text())
             [session] = benign.parse_sessions((folder / "sessions.txt").read_text(encoding="utf-8-sig"))
             self.assertAlmostEqual((session.end_utc - session.start_utc).total_seconds(), 300, delta=60)  # from the start of Windows
             self.assertEqual(self.run_script(folder, "Start", T_BOOT="90").returncode, 0)

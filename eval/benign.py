@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from collections.abc import Iterator, Sequence
@@ -41,6 +42,9 @@ BATCH = 5000
 
 class BenignError(ValueError):
     pass
+
+
+_EVENT_ID = re.compile(r"<EventID(?:\s[^>]*)?>(\d+)</EventID>")
 
 
 def read_xml(path: Path) -> Iterator[tuple[int, str, str]]:
@@ -72,11 +76,15 @@ def load(folder: Path) -> tuple[list[dict[str, Any]], list[Session], dict[str, A
         raise BenignError("sessions.txt: no recording, or two at the same time")
     seen: set[tuple[int, str]] = set()  # exports may overlap
     events, unusable, outside = [], 0, 0
+    others: Counter[str] = Counter()  # Event ID 1 and 3, for the rules on programs
     for path in files:
         for number, created, xml in read_xml(path):
             if (number, created) in seen:
                 continue
             seen.add((number, created))
+            if (kind := _EVENT_ID.search(xml)) and kind[1] in ("1", "3"):
+                others[kind[1]] += 1
+                continue
             try:
                 event = to_event(xml, "benign", len(events) + 1)
             except Unusable:
@@ -97,6 +105,7 @@ def load(folder: Path) -> tuple[list[dict[str, Any]], list[Session], dict[str, A
         "hours": sum((s.end_utc - s.start_utc).total_seconds() for s in sessions) / 3600,
         "days": sorted({f"{t.astimezone(LOCAL_TIME):%Y-%m-%d}" for s in sessions for t in (s.start_utc, s.end_utc)}),
         "recordings": len(sessions), "events": len(events), "events_unusable": unusable, "events_outside_recordings": outside,
+        "other_events": {f"eid{k}": others[k] for k in ("1", "3")},
         "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in [*files, folder / "sessions.txt"]}}
 
 

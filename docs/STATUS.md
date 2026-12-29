@@ -179,6 +179,7 @@ about 99% Edge traffic. Details: [known limitations](known_limitations.md).
 **To build**
 - Dashboard: let someone without ML knowledge read an alert page (acceptance check in docs/05_dashboard.md). Optional stage UI-6: alert/incident switch, audit page, CSV.
 - Server: store the `chain_head` of every batch, so that a recomputed spool can be found out.
+- Behaviour rules and programs that go around the Windows DNS client: [behaviour_and_bypass_plan.md](behaviour_and_bypass_plan.md), approved 2026-12-27. Sysmon settings (`lab/sysmon/set_config.ps1`) and recording of Event ID 1 and 3 are written, not yet tried on the VM; the rules are not built.
 - The real lab experiments: [experiment_plan.md](experiment_plan.md), approved 2026-12-23. Next: benign-dev collection (`lab/README.md` section 6), scored with `eval/benign.py` (built and tested, no new data yet).
 - Contract text for CR-002.
 - Allowlist.
@@ -267,7 +268,7 @@ network namespace without a way out. On 2026-12-22 the user ran both
 checks on the two VMs: FAIL on NAT, PASS (8 of 8 each) on Host-only. Programs that send DNS themselves, such as
 `nslookup`, are not seen by Sysmon: L4 in `docs/known_limitations.md`.
 
-On 2026-12-23, 422 of 424 tests in 33 modules passed on the Windows host. Two were skipped: the file
+On 2026-12-27, 425 of 427 tests in 34 modules passed on the Windows host. Two were skipped: the file
 permission checks run on Linux only. The end-to-end tests use a toy model, so they show that
 the parts connect, not how well the system detects. Run every module with:
 

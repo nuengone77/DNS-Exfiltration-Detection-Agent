@@ -112,6 +112,8 @@ must say PASS: every name arrived once, and the dummy data can be put together f
 
 What and how long: [docs/experiment_plan.md](../docs/experiment_plan.md) section 3. Windows VM only; Kali stays off.
 
+0. Once, before the snapshot: `powershell -ExecutionPolicy Bypass -File set_config.ps1` (from `lab/sysmon/`), as administrator.
+   It makes Sysmon record Event ID 1 and 3 too, tries them, and saves `C:\Tools\sysmon\sample.xml`. All 4 lines must say PASS.
 1. Stop the agent, shut Windows down and take the snapshot `before-benign`. **Return to it after the recordings**: the
    agent continues where it stopped, so on the recorded system it would send all of this to the lab server.
 2. Network adapter to NAT, back to automatic addresses (section 2, last paragraph), and copy `benign/record.ps1` to the VM.
